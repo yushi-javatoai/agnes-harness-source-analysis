@@ -1,0 +1,26 @@
+AGH Architecture
+Copyright 2026 AGH Architecture contributors
+
+This repository is an independent source-analysis website for Agnes Harness
+(AGH). It is not an official Agnes Harness repository and does not modify the
+AGH source tree.
+
+Agnes Harness is licensed under the Apache License, Version 2.0. The curated
+summaries, citations and source-map references in this repository are derived
+from AGH's public documentation and source structure under that license.
+
+The architecture diagrams and graph snapshot under
+public/assets/diagrams/ are copied from the AGH repository's
+docs/qgraphflow/agnes-harness-architecture/ directory. Their embedded license
+headers and source attribution are preserved. The directory also contains a
+local ATTRIBUTIONS.md describing provenance. Portions of those SVG files
+include Radix Colors, Copyright (c) 2021-2022 Modulz and Copyright
+(c) 2022-present WorkOS, licensed under the MIT License; the original notices
+are retained in the SVG sources.
+
+README screenshots and the tour GIF under docs/assets/ were captured from this
+project's own site and are distributed with this repository under the Apache
+License, Version 2.0.
+
+No credentials, customer data, private traces or machine-specific
+configuration are intentionally included in this repository.

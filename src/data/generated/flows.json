@@ -1,0 +1,944 @@
+{
+  "flows": [
+    {
+      "id": "request-roundtrip",
+      "title": "一次请求的完整往返",
+      "eyebrow": "FLOW 01",
+      "summary": "提示词从客户端进入 SDK，经 daemon 路由到 worker 内的 Host 与 Core；模型与工具在 Core 的控制下推进，最终以账本事实回到客户端。",
+      "keywords": [
+        "prompt",
+        "daemon",
+        "worker",
+        "Host",
+        "Core",
+        "账本"
+      ],
+      "actors": [
+        {
+          "id": "client",
+          "label": "客户端",
+          "note": "Web / CLI / TUI"
+        },
+        {
+          "id": "sdk",
+          "label": "SDK",
+          "note": "会话与传输"
+        },
+        {
+          "id": "daemon",
+          "label": "daemon",
+          "note": "控制面与路由"
+        },
+        {
+          "id": "host",
+          "label": "worker / Host",
+          "note": "运行时装配"
+        },
+        {
+          "id": "core",
+          "label": "Core",
+          "note": "状态机与结算"
+        },
+        {
+          "id": "ai",
+          "label": "AI provider",
+          "note": "模型与流解析"
+        },
+        {
+          "id": "tools",
+          "label": "工具执行",
+          "note": "受控副作用"
+        },
+        {
+          "id": "ledger",
+          "label": "账本",
+          "note": "事实与投影"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "client",
+          "label": "提交提示",
+          "detail": "客户端调用 session.prompt(content)，并订阅事件与审批请求。",
+          "sources": [
+            {
+              "path": "packages/web/src/app/submission-controller.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 590
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "actor": "sdk",
+          "label": "建立或复用会话",
+          "detail": "SDK 选择 transport（ws / local），维护会话句柄、游标与请求日志。",
+          "sources": [
+            {
+              "path": "packages/sdk/src/client.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 999
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "actor": "daemon",
+          "label": "路由到 session worker",
+          "detail": "daemon 持有共享实例与会话目录，把请求交给对应 worker。",
+          "sources": [
+            {
+              "path": "packages/daemon/src/supervisor/runtime.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 410
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "actor": "host",
+          "label": "装配 Kernel",
+          "detail": "Host 在 worker 内提供模型、工具、审批、沙箱与存储接缝。",
+          "sources": [
+            {
+              "path": "packages/host/src/runtime/assemble/assemble.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 373
+            }
+          ]
+        },
+        {
+          "id": "s5",
+          "actor": "core",
+          "label": "生成下一步",
+          "detail": "Core 决定调用模型还是工具，模型文本只作为提议。",
+          "sources": [
+            {
+              "path": "packages/core/src/kernel.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 948
+            }
+          ]
+        },
+        {
+          "id": "s6",
+          "actor": "ai",
+          "label": "模型流式返回",
+          "detail": "AI 适配器解析 provider 流；失败、超时与部分返回保留不确定语义。",
+          "sources": []
+        },
+        {
+          "id": "s7",
+          "actor": "core",
+          "label": "结算并落账",
+          "detail": "Core 写入事件事实与 effect 标签，模型可见的事实必须落账。",
+          "sources": []
+        },
+        {
+          "id": "s8",
+          "actor": "tools",
+          "label": "受控工具执行（可选）",
+          "detail": "工具提议在需要时进入审批；执行受沙箱与工作区策略约束。",
+          "sources": []
+        },
+        {
+          "id": "s9",
+          "actor": "ledger",
+          "label": "更新事件投影",
+          "detail": "turn 状态与轨迹投影从账本派生，客户端只读。",
+          "sources": []
+        },
+        {
+          "id": "s10",
+          "actor": "client",
+          "label": "呈现结果与轨迹",
+          "detail": "客户端渲染答案、审批状态与可追溯轨迹。",
+          "sources": []
+        }
+      ],
+      "branches": [
+        {
+          "from": "s5",
+          "to": "s8",
+          "label": "工具提议",
+          "condition": "模型输出包含工具调用",
+          "tone": "amber"
+        },
+        {
+          "from": "s8",
+          "to": "s5",
+          "label": "结果回灌",
+          "condition": "工具结算后继续循环",
+          "tone": "indigo"
+        },
+        {
+          "from": "s6",
+          "to": "s9",
+          "label": "失败 / 取消",
+          "condition": "模型失败或用户取消",
+          "tone": "red"
+        }
+      ],
+      "failureModes": [
+        "模型超时或流中断",
+        "工具结果未知，需要人工核对",
+        "worker 崩溃后从账本恢复"
+      ],
+      "invariants": [
+        "模型文本不授权工具执行",
+        "客户端不拥有会话事实",
+        "恢复以账本为准"
+      ],
+      "relatedModules": [
+        "execution-loop",
+        "daemon-sessions",
+        "protocol-sdk"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 22,
+          "lineEnd": 37,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/core/src/kernel.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 948
+        },
+        {
+          "path": "packages/daemon/src/supervisor/runtime.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 410
+        },
+        {
+          "path": "packages/sdk/src/client.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 999
+        },
+        {
+          "path": "docs/qgraphflow/agnes-harness-architecture/graph.json",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 2347
+        }
+      ]
+    },
+    {
+      "id": "web-dual-transport",
+      "title": "Web 的两条通信路径",
+      "eyebrow": "FLOW 02",
+      "summary": "会话流量走页面 SDK 的 WebSocket；管理、资源与插件服务走同源 HTTP BFF，再由 Node SDK 连接 daemon。两条路径都不豁免权限检查。",
+      "keywords": [
+        "WebSocket",
+        "BFF",
+        "same-origin",
+        "agnes-v1",
+        "SDK browser"
+      ],
+      "actors": [
+        {
+          "id": "browser",
+          "label": "浏览器页面",
+          "note": "Web 工作台"
+        },
+        {
+          "id": "sdkbrowser",
+          "label": "@agnes/sdk/browser",
+          "note": "会话客户端"
+        },
+        {
+          "id": "daemon",
+          "label": "daemon",
+          "note": "会话与控制面"
+        },
+        {
+          "id": "bff",
+          "label": "同源 HTTP BFF",
+          "note": "管理与插件服务"
+        },
+        {
+          "id": "nodesdk",
+          "label": "Node SDK",
+          "note": "本地连接"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "browser",
+          "label": "读取 agnes-config",
+          "detail": "页面从 data-ws 属性读取地址，决定本地或远程连接。",
+          "sources": []
+        },
+        {
+          "id": "s2",
+          "actor": "sdkbrowser",
+          "label": "建立 WebSocket 会话",
+          "detail": "协议 agnes-v1，auth.kind 为 local；local 不豁免服务端回环与 Origin 检查。",
+          "sources": [
+            {
+              "path": "packages/web/src/app/backend-connection.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 28
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "actor": "daemon",
+          "label": "处理会话流量",
+          "detail": "创建/加载 session、提交 prompt、订阅事件与审批。",
+          "sources": []
+        },
+        {
+          "id": "s4",
+          "actor": "bff",
+          "label": "同源管理 / 插件请求",
+          "detail": "/admin/resources/api 与 /api/client-modules/service|effect 走 BFF。",
+          "sources": [
+            {
+              "path": "packages/web-server/src/server.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 590
+            }
+          ]
+        },
+        {
+          "id": "s5",
+          "actor": "nodesdk",
+          "label": "Node SDK 本地连接",
+          "detail": "BFF 通过 Node SDK 的 local 连接调用同一 daemon RPC。",
+          "sources": []
+        },
+        {
+          "id": "s6",
+          "actor": "daemon",
+          "label": "返回管理 / 插件结果",
+          "detail": "ClientContext 服务受当前 session、row 身份与 allow-list 约束。",
+          "sources": []
+        }
+      ],
+      "branches": [
+        {
+          "from": "s2",
+          "to": "s4",
+          "label": "管理 / 插件操作",
+          "condition": "不在会话通道内",
+          "tone": "amber"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "会话流量",
+          "condition": "prompt / 事件 / 审批",
+          "tone": "indigo"
+        }
+      ],
+      "failureModes": [
+        "Origin 或 loopback 校验失败",
+        "row 身份或 allow-list 拒绝",
+        "BFF 与 WebSocket 状态不一致"
+      ],
+      "invariants": [
+        "浏览器不获得 Node 管理能力",
+        "local 不是权限豁免",
+        "管理 HTTP 路径复用同一 RPC 方法"
+      ],
+      "relatedModules": [
+        "web-frontend",
+        "protocol-sdk"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 39,
+          "lineEnd": 45,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/web/src/app/backend-connection.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 28
+        },
+        {
+          "path": "packages/sdk/src/index.browser.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 141
+        },
+        {
+          "path": "packages/web-server/src/server.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 590
+        }
+      ]
+    },
+    {
+      "id": "approval-decision",
+      "title": "审批、挂起与未知结果对账",
+      "eyebrow": "FLOW 03",
+      "summary": "人工决策只有一条持久寄存器 decision/state；答案不会重放已发生的 effect。等待期答案、迟到答案与未开始调用有三种明确结算。",
+      "keywords": [
+        "decision/state",
+        "approval-resume",
+        "TOOL_NOT_STARTED",
+        "unknown outcome",
+        "人工核对"
+      ],
+      "actors": [
+        {
+          "id": "extension",
+          "label": "扩展 / 模型",
+          "note": "提交候选"
+        },
+        {
+          "id": "core",
+          "label": "Core",
+          "note": "绑定与结算"
+        },
+        {
+          "id": "decision",
+          "label": "decision/state",
+          "note": "唯一权威"
+        },
+        {
+          "id": "approval",
+          "label": "approval seam",
+          "note": "送达问题"
+        },
+        {
+          "id": "client",
+          "label": "客户端",
+          "note": "人工回答"
+        },
+        {
+          "id": "ledger",
+          "label": "账本",
+          "note": "结算事实"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "extension",
+          "label": "提交一次性候选",
+          "detail": "工具权限、记忆审核、预算或操作审核都绑定不可变 subject。",
+          "sources": []
+        },
+        {
+          "id": "s2",
+          "actor": "core",
+          "label": "生成 decision handle",
+          "detail": "Core 把候选与 subject 绑定到决策句柄，避免答案串用。",
+          "sources": []
+        },
+        {
+          "id": "s3",
+          "actor": "decision",
+          "label": "登记 open question",
+          "detail": "问题进入 decision/state；seam 只负责送达，不持有答案。",
+          "sources": [
+            {
+              "path": "docs/develop/state-ownership.md",
+              "lineStart": 55,
+              "lineEnd": 55,
+              "exists": true,
+              "kind": "file",
+              "lineCount": 257,
+              "symbolFound": true
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "actor": "approval",
+          "label": "送达审批请求",
+          "detail": "客户端收到审批 UI；答案通过同一决策句柄返回。",
+          "sources": []
+        },
+        {
+          "id": "s5",
+          "actor": "client",
+          "label": "人工回答",
+          "detail": "答案可以是允许、拒绝或保留未知结果。",
+          "sources": []
+        },
+        {
+          "id": "s6",
+          "actor": "core",
+          "label": "等待期答案随未知结果消费",
+          "detail": "调用仍在等待时，答案被消费并命名给模型；批次与 turn 继续，不重放调用。",
+          "sources": []
+        },
+        {
+          "id": "s7",
+          "actor": "core",
+          "label": "approval-resume 续接",
+          "detail": "只有 open question 才挂起 turn；迟到答案以 approval-resume 重开该 turn。",
+          "sources": [
+            {
+              "path": "packages/core/src/step/decision-delivery.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 167
+            }
+          ]
+        },
+        {
+          "id": "s8",
+          "actor": "ledger",
+          "label": "记录结算",
+          "detail": "已消费答案、TOOL_NOT_STARTED 与 unknown settlement 都写入账本。",
+          "sources": [
+            {
+              "path": "docs/develop/architecture.zh-CN.md",
+              "lineStart": 66,
+              "lineEnd": 66,
+              "exists": true,
+              "kind": "file",
+              "lineCount": 107,
+              "symbolFound": true
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "from": "s6",
+          "to": "s8",
+          "label": "答案在等待期",
+          "condition": "调用尚未结束",
+          "tone": "indigo"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "label": "答案迟到",
+          "condition": "turn 已挂起",
+          "tone": "amber"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "label": "调用未开始",
+          "condition": "批次尚未启动",
+          "tone": "red"
+        }
+      ],
+      "failureModes": [
+        "答案丢失或串用 subject",
+        "未知结果没有人工对账",
+        "用错误码伪造 effect 未发生"
+      ],
+      "invariants": [
+        "seam 不持有答案",
+        "迟到答案不重放 effect",
+        "未知结果不能被自动重派"
+      ],
+      "relatedModules": [
+        "permissions-approvals",
+        "tool-system",
+        "memory-ledger"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 66,
+          "lineEnd": 66,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/guide/security.zh-CN.md",
+          "lineStart": 112,
+          "lineEnd": 131,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 272,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/develop/state-ownership.md",
+          "lineStart": 55,
+          "lineEnd": 55,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 257,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/core/src/step/decision-delivery.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 167
+        }
+      ]
+    },
+    {
+      "id": "plugin-hot-update",
+      "title": "插件发布与热更新",
+      "eyebrow": "FLOW 04",
+      "summary": "已验证快照组合成 runtime target 与 generation；新会话绑定新代码，保留会话维持原代码与匹配的客户端模块。",
+      "keywords": [
+        "generation",
+        "runtime target",
+        "reconcile",
+        "package-manager",
+        "热更新",
+        "补偿"
+      ],
+      "actors": [
+        {
+          "id": "publisher",
+          "label": "发布者",
+          "note": "代码 / 包"
+        },
+        {
+          "id": "pkgmgr",
+          "label": "PackageManager",
+          "note": "快照与治理"
+        },
+        {
+          "id": "host",
+          "label": "Host",
+          "note": "装配与 reconcile"
+        },
+        {
+          "id": "target",
+          "label": "runtime target",
+          "note": "行与资源组合"
+        },
+        {
+          "id": "session",
+          "label": "session",
+          "note": "代码绑定"
+        },
+        {
+          "id": "webclient",
+          "label": "客户端模块",
+          "note": "浏览器 roster"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "publisher",
+          "label": "发布代码或包",
+          "detail": "发布前验证源，复制后再验证目标；快照必须可读取。",
+          "sources": []
+        },
+        {
+          "id": "s2",
+          "actor": "pkgmgr",
+          "label": "创建 generation",
+          "detail": "generation 冻结本次发布可用的行、资源与客户端模块。",
+          "sources": [
+            {
+              "path": "packages/package-manager/src/runtime-snapshots-generations.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 902
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "actor": "target",
+          "label": "组合 runtime target",
+          "detail": "普通行、资源行与平台合成的客户端行组合为运行时目标。",
+          "sources": []
+        },
+        {
+          "id": "s4",
+          "actor": "host",
+          "label": "约束事务内 reconcile",
+          "detail": "Host 核对依赖、实际状态与可增量更新的行。",
+          "sources": [
+            {
+              "path": "packages/host/src/runtime/assemble/runtime-target.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 521
+            }
+          ]
+        },
+        {
+          "id": "s5",
+          "actor": "session",
+          "label": "绑定 generation",
+          "detail": "新会话使用新代码；保留会话继续使用原代码。",
+          "sources": []
+        },
+        {
+          "id": "s6",
+          "actor": "webclient",
+          "label": "重建客户端 roster",
+          "detail": "前端清理旧 fiber 并加载与新 generation 匹配的模块。",
+          "sources": []
+        },
+        {
+          "id": "s7",
+          "actor": "host",
+          "label": "补偿或要求重建",
+          "detail": "失败补偿；tainted 状态可能要求重建，Base 变更需要重启。",
+          "sources": []
+        }
+      ],
+      "branches": [
+        {
+          "from": "s4",
+          "to": "s7",
+          "label": "补偿失败",
+          "condition": "事务未完成或状态受污染",
+          "tone": "red"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "保留会话",
+          "condition": "旧会话仍在运行",
+          "tone": "amber"
+        }
+      ],
+      "failureModes": [
+        "发布中途中断留下未完成归档",
+        "补偿失败导致状态受污染",
+        "客户端与后端 generation 不匹配"
+      ],
+      "invariants": [
+        "发布前后都验证",
+        "保留会话不被静默替换",
+        "工作台 ready 不等于运行时已生效"
+      ],
+      "relatedModules": [
+        "plugin-runtime",
+        "runtime-release",
+        "host-assembly"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 122
+        },
+        {
+          "path": "packages/package-manager/src/runtime-snapshots-generations.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 902
+        },
+        {
+          "path": "packages/host/src/runtime/assemble/runtime-target.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 521
+        },
+        {
+          "path": "docs/develop/architecture-plugins.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 264
+        }
+      ]
+    },
+    {
+      "id": "failure-recovery",
+      "title": "取消、失败与恢复",
+      "eyebrow": "FLOW 05",
+      "summary": "取消与失败先成为账本事实；daemon 用反向列表关闭，worker 宽限排空；未知结果保留人工对账，而不是自动重派。",
+      "keywords": [
+        "取消",
+        "失败",
+        "恢复",
+        "反向列表",
+        "unknown",
+        "worker 生命周期"
+      ],
+      "actors": [
+        {
+          "id": "client",
+          "label": "客户端",
+          "note": "取消与呈现"
+        },
+        {
+          "id": "core",
+          "label": "Core",
+          "note": "结算"
+        },
+        {
+          "id": "ledger",
+          "label": "账本",
+          "note": "事实"
+        },
+        {
+          "id": "daemon",
+          "label": "daemon",
+          "note": "生命周期"
+        },
+        {
+          "id": "worker",
+          "label": "worker",
+          "note": "执行环境"
+        },
+        {
+          "id": "host",
+          "label": "Host",
+          "note": "资源释放"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "client",
+          "label": "取消或失败发生",
+          "detail": "客户端取消、模型失败或工具返回错误。",
+          "sources": []
+        },
+        {
+          "id": "s2",
+          "actor": "core",
+          "label": "区分 definite 与 unknown",
+          "detail": "只有提交前被证明的失败才是 definite；其余保留 unknown。",
+          "sources": []
+        },
+        {
+          "id": "s3",
+          "actor": "ledger",
+          "label": "持久化事实",
+          "detail": "结算、effect 标签与未知结果写入账本。",
+          "sources": []
+        },
+        {
+          "id": "s4",
+          "actor": "daemon",
+          "label": "停止接单与计时器",
+          "detail": "关闭流程从反向列表开始，先停止新工作。",
+          "sources": []
+        },
+        {
+          "id": "s5",
+          "actor": "worker",
+          "label": "宽限排空与强制超时",
+          "detail": "在 worker grace period 内排空，超时后强制结束。",
+          "sources": [
+            {
+              "path": "packages/daemon/src/supervisor/assembly-lifetime.ts",
+              "exists": true,
+              "kind": "file",
+              "lineCount": 146
+            }
+          ]
+        },
+        {
+          "id": "s6",
+          "actor": "host",
+          "label": "释放资源",
+          "detail": "释放后退出恢复；bootstrap 端口在关闭后拒绝调用。",
+          "sources": []
+        },
+        {
+          "id": "s7",
+          "actor": "client",
+          "label": "读取投影并恢复",
+          "detail": "客户端读取 turn 投影；未知结果等待人工核对。",
+          "sources": [
+            {
+              "path": "docs/develop/state-ownership.md",
+              "lineStart": 210,
+              "lineEnd": 217,
+              "exists": true,
+              "kind": "file",
+              "lineCount": 257,
+              "symbolFound": true
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "from": "s2",
+          "to": "s7",
+          "label": "未知结果",
+          "condition": "无法证明 effect 未发生",
+          "tone": "amber"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "超时",
+          "condition": "宽限期结束",
+          "tone": "red"
+        }
+      ],
+      "failureModes": [
+        "关闭时跳过排空",
+        "把未知结果当失败重试",
+        "恢复时读取了可丢弃投影而非账本"
+      ],
+      "invariants": [
+        "启动中止与正常关闭使用同一反向列表",
+        "未知不是失败",
+        "恢复以账本事实为准"
+      ],
+      "relatedModules": [
+        "execution-loop",
+        "daemon-sessions",
+        "memory-ledger"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 49,
+          "lineEnd": 56,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/develop/state-ownership.md",
+          "lineStart": 210,
+          "lineEnd": 217,
+          "exists": true,
+          "kind": "file",
+          "lineCount": 257,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/daemon/src/supervisor/assembly-lifetime.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 146
+        },
+        {
+          "path": "packages/core-ledger/src",
+          "exists": true,
+          "kind": "dir"
+        }
+      ]
+    }
+  ]
+}

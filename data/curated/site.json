@@ -1,0 +1,7 @@
+{
+  "positioning": "面向前线交付工程（FDE）的插件化智能体框架：把模型、工具、任务状态与业务界面连接起来。",
+  "tagline": "LLM 是大脑，Agnes Sys1 是小脑，Harness 是记忆，MHS 是身体。",
+  "description": "从一条提示词出发，沿着 SDK、daemon、Host 与 Core 的接缝，抵达模型、工具、审批与账本。每一层都说明它拥有什么状态、拒绝什么，以及失败后如何恢复。",
+  "audience": "希望在 30 分钟内建立 Agnes Harness 全局认知的新工程师、插件作者与交付团队。",
+  "sourceNote": "站点内容由 agnes-harness 仓库文档、源码与既有 qgraphflow 架构图抽取整理；每条结论标注来源路径，数据构建时校验引用是否仍然有效。"
+}

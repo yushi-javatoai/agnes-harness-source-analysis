@@ -1,0 +1,2212 @@
+{
+  "entries": [
+    {
+      "id": "module:execution-loop",
+      "type": "module",
+      "title": "执行循环与恢复",
+      "subtitle": "Core 把模型提议、工具结果与账本事实串成可恢复的执行状态机；Loop 决定下一步，但不拥有授权与持久状态。",
+      "keywords": [
+        "Core",
+        "执行循环",
+        "状态机",
+        "恢复",
+        "账本",
+        "loop-default",
+        "CORE",
+        "core"
+      ],
+      "route": "/modules/execution-loop/",
+      "text": "Core 把模型提议、工具结果与账本事实串成可恢复的执行状态机；Loop 决定下一步，但不拥有授权与持久状态。 推进模型与工具交替的下一步，消费模型文本与工具结果 记录执行事实，维护 running / waiting / completed / cancelled / failed 等状态 在审批、取消、失败与未知结果下挂起、恢复或拒绝继续 通过公开端口调用 Host 提供的模型、工具、审批与沙箱接缝 模型文本不决定工具授权、执行或持久状态 模型可见的事实必须落账 崩溃只能落在提交两侧，恢复以账本为准 缺少必需接缝时 fail-closed，而不是静默跳过"
+    },
+    {
+      "id": "module:daemon-sessions",
+      "type": "module",
+      "title": "daemon、worker 与会话控制面",
+      "subtitle": "daemon 是每个 AGH_HOME 的唯一实例与控制面，负责会话目录、worker 池、审批路由与 App Server；worker 承载实际执行环境。",
+      "keywords": [
+        "daemon",
+        "worker",
+        "会话",
+        "控制面",
+        "App Server",
+        "AGH_HOME",
+        "DAE",
+        "daemon"
+      ],
+      "route": "/modules/daemon-sessions/",
+      "text": "daemon 是每个 AGH_HOME 的唯一实例与控制面，负责会话目录、worker 池、审批路由与 App Server；worker 承载实际执行环境。 管理共享实例、会话目录、控制面与审批路由 按 worker 池隔离执行环境，维护健康与生命周期 装配本地 RPC、HTTP 表面与 App Server 传输桥 通过反向关闭列表停止接单、排空、强制超时并释放资源 同一 AGH_HOME 只允许一个 daemon 实例 启动中止与正常关闭使用同一反向列表 bootstrap-only 端口在初始化前和关闭后拒绝调用"
+    },
+    {
+      "id": "module:host-assembly",
+      "type": "module",
+      "title": "Host 装配与接缝",
+      "subtitle": "Host 按 profile 装配运行时：模型、工具、审批、沙箱、存储与插件；缺少必需接缝时拒绝启动，而不是降级。",
+      "keywords": [
+        "Host",
+        "装配",
+        "provider",
+        "seam",
+        "profile",
+        "Kernel",
+        "HOST",
+        "host"
+      ],
+      "route": "/modules/host-assembly/",
+      "text": "Host 按 profile 装配运行时：模型、工具、审批、沙箱、存储与插件；缺少必需接缝时拒绝启动，而不是降级。 组装 profile、凭据、平台适配器、插件与 Kernel 注册并选择 provider kinds 与 service bindings 提供受控工具执行、沙箱、工作区策略与资源快照 在 worker 进程内创建 Host / Cordis Context 普通扩展不能通过注册工具替换必需接缝 插件代码默认与 Host 同进程；审批与沙箱不隔离任意插件代码 缺失接缝必须显式拒绝"
+    },
+    {
+      "id": "module:tool-system",
+      "type": "module",
+      "title": "工具系统与受控执行",
+      "subtitle": "工具系统把模型提议转成受控执行：注册、参数校验、审批、沙箱、结果结算与拒绝证明分离在不同接缝。",
+      "keywords": [
+        "工具",
+        "Base",
+        "审批",
+        "沙箱",
+        "preflight",
+        "RejectedBeforeEffectError",
+        "TOOL",
+        "ai-base-code"
+      ],
+      "route": "/modules/tool-system/",
+      "text": "工具系统把模型提议转成受控执行：注册、参数校验、审批、沙箱、结果结算与拒绝证明分离在不同接缝。 Base 提供标准工具与扩展入口 Core 控制工具执行、审批与结果结算 Host 提供工具 dispatch、沙箱与工作区策略 区分 preflight 证明的拒绝与工具代码抛错 INVALID_PARAMS 声明不自动获得拒绝权限 工具代码抛错不等于 effect 未发生 普通扩展不能替换审批或沙箱接缝"
+    },
+    {
+      "id": "module:plugin-runtime",
+      "type": "module",
+      "title": "插件运行时与包治理",
+      "subtitle": "Cordis 提供插件生命周期；PackageManager 负责已验证快照与 generation；前端模块是独立运行时表面，不与后端 Context 共享内存。",
+      "keywords": [
+        "Cordis",
+        "plugin-runtime",
+        "package-manager",
+        "generation",
+        "client modules",
+        "package-isolation",
+        "PLUG",
+        "plugin-runtime"
+      ],
+      "route": "/modules/plugin-runtime/",
+      "text": "Cordis 提供插件生命周期；PackageManager 负责已验证快照与 generation；前端模块是独立运行时表面，不与后端 Context 共享内存。 加载、卸载与增量 reconcile 后端插件行 生成并验证包快照与 generation 为浏览器模块提供独立运行时与受限 relay 在资源变化时保持已绑定会话与客户端模块匹配 浏览器与后端 Context 不共享内存 普通 ctx.provide 不是跨进程代理 发布前验证快照与目标占用"
+    },
+    {
+      "id": "module:permissions-approvals",
+      "type": "module",
+      "title": "权限、审批与安全边界",
+      "subtitle": "人工决策的唯一持久权威是 decision/state：approval seam 只送达问题，答案、消费与未知结果对账都围绕这条寄存器。",
+      "keywords": [
+        "decision/state",
+        "approval",
+        "approval-resume",
+        "TOOL_NOT_STARTED",
+        "sandbox",
+        "POLICY_HARD_BLOCKED",
+        "ACL",
+        "core"
+      ],
+      "route": "/modules/permissions-approvals/",
+      "text": "人工决策的唯一持久权威是 decision/state：approval seam 只送达问题，答案、消费与未知结果对账都围绕这条寄存器。 把工具权限、未知结果对账、记忆审核、预算与操作审核绑定到不可变 subject 记录答案与消费，区分 open question 与已消费答案 支持 approval-resume 续接，并把未开始调用关闭为 TOOL_NOT_STARTED 执行硬封锁、outward 检查点与受保护路径策略 审批 seam 不持有答案 迟到答案不能重放已发生的 effect 错误码不是 effect 未发生的证明 受保护路径只能逐次批准"
+    },
+    {
+      "id": "module:protocol-sdk",
+      "type": "module",
+      "title": "协议、SDK 与 App Server",
+      "subtitle": "协议层用 schema 与方法表定义会话、事件、审批与请求日志；SDK 提供传输、游标与会话句柄；App Server 公开受控的 JSON Schema 契约。",
+      "keywords": [
+        "protocol",
+        "SDK",
+        "App Server",
+        "agnes-v1",
+        "transport",
+        "request journal",
+        "PROTO",
+        "protocol"
+      ],
+      "route": "/modules/protocol-sdk/",
+      "text": "协议层用 schema 与方法表定义会话、事件、审批与请求日志；SDK 提供传输、游标与会话句柄；App Server 公开受控的 JSON Schema 契约。 维护协议 schema、方法表与运行时校验 SDK 管理传输、会话句柄、游标与请求日志 浏览器 SDK 只暴露受限能力 App Server 发布生成式 JSON Schema 与方法级 TypeScript 类型 local 连接不豁免回环、Origin 或权限检查 管理 HTTP 路径复用同一 RPC 方法 错误保留数字码与安全消息键"
+    },
+    {
+      "id": "module:web-frontend",
+      "type": "module",
+      "title": "Web 工作台与前端扩展",
+      "subtitle": "Web 工作台由页面模块、UI 组件层与插件槽组成；会话走 WebSocket，管理 / 插件服务走同源 HTTP BFF，浏览器插件能力受 row 与 allow-list 约束。",
+      "keywords": [
+        "web",
+        "web-ui",
+        "antd",
+        "插件槽",
+        "BFF",
+        "主题",
+        "skins",
+        "WEB",
+        "web-ui"
+      ],
+      "route": "/modules/web-frontend/",
+      "text": "Web 工作台由页面模块、UI 组件层与插件槽组成；会话走 WebSocket，管理 / 插件服务走同源 HTTP BFF，浏览器插件能力受 row 与 allow-list 约束。 web 负责页面装配、连接选择与会话控制器 web-ui 是唯一允许导入 antd / @ant-design 的层 web-client / web-slots 提供前端插件与槽位 web-foundation 提供主题、皮肤与语言基础 前端与后端 Context 不共享内存 直接浏览器会话连接不授予管理能力 外部 UI 库只在 web-ui 中使用"
+    },
+    {
+      "id": "module:memory-ledger",
+      "type": "module",
+      "title": "账本、记忆与历史",
+      "subtitle": "账本保存模型可见的执行事实与结算，记忆文件保存学到的偏好；历史索引只是可丢弃投影。",
+      "keywords": [
+        "core-ledger",
+        "memory-file",
+        "history-index",
+        "账本",
+        "投影",
+        "记忆",
+        "LEDG",
+        "core"
+      ],
+      "route": "/modules/memory-ledger/",
+      "text": "账本保存模型可见的执行事实与结算，记忆文件保存学到的偏好；历史索引只是可丢弃投影。 记录事件事实、工具结算与 effect 标签 为 UI 提供 turn 与轨迹投影 memory-file 提供文件记忆 provider history-index 维护可重建的历史索引 模型可见即落账 投影不是权威 写准入后失败不能假装成功"
+    },
+    {
+      "id": "module:ai-models",
+      "type": "module",
+      "title": "模型接入与适配",
+      "subtitle": "AI 包定义 provider 协议与流解析，model-adapters 提供具体适配；模型只提议，不拥有工具授权或持久状态。",
+      "keywords": [
+        "ai",
+        "model-adapters",
+        "provider",
+        "流解析",
+        "模型调用",
+        "AI",
+        "ai-base-code"
+      ],
+      "route": "/modules/ai-models/",
+      "text": "AI 包定义 provider 协议与流解析，model-adapters 提供具体适配；模型只提议，不拥有工具授权或持久状态。 定义模型请求、响应与流解析 提供 provider 适配器与能力选择 处理模型调用失败、超时与部分返回 把模型输出交给 Core 作为提议 模型文本不决定工具执行 provider 缺失时拒绝而非静默降级 部分持久化或不完整返回保留 unknown"
+    },
+    {
+      "id": "module:mcp-skills",
+      "type": "module",
+      "title": "MCP、Skills 与资源治理",
+      "subtitle": "MCP 控制面保存定义、信任与启用；Skills 结合磁盘 / 包资源治理与运行时 Cordis 贡献；两者生命周期不同。",
+      "keywords": [
+        "MCP",
+        "Skills",
+        "resource-control",
+        "OAuth",
+        "资源快照",
+        "MCP",
+        "resource-governance"
+      ],
+      "route": "/modules/mcp-skills/",
+      "text": "MCP 控制面保存定义、信任与启用；Skills 结合磁盘 / 包资源治理与运行时 Cordis 贡献；两者生命周期不同。 MCP 控制面管理定义、信任、启用与 OAuth 登录 会话 worker 为每个可用 server 挂载 Host ext 行 Skills 扫描与删除命令由共享 worker 处理 资源快照驱动增量刷新 MCP server 行与 Skill 生命周期不同，不能假设一一对应 浏览器插件不直接获得 server 凭据 并发与失败路径必须可恢复"
+    },
+    {
+      "id": "module:runtime-release",
+      "type": "module",
+      "title": "运行时快照与发布",
+      "subtitle": "发布把已验证快照组合成 runtime target 与 generation；热更新在约束事务内 reconcile，失败补偿或要求重建。",
+      "keywords": [
+        "distribution",
+        "package-manager",
+        "generation",
+        "runtime target",
+        "热更新",
+        "回滚",
+        "REL",
+        "supporting"
+      ],
+      "route": "/modules/runtime-release/",
+      "text": "发布把已验证快照组合成 runtime target 与 generation；热更新在约束事务内 reconcile，失败补偿或要求重建。 发布包快照与 release policy 组合普通行、资源行与客户端行 为 session 绑定 generation，保留会话代码 在失败时补偿、隔离或要求重启 发布验证在前后都进行 失败不能静默切换到未验证状态 保留会话不能被新代码静默替换"
+    },
+    {
+      "id": "flow:request-roundtrip",
+      "type": "flow",
+      "title": "一次请求的完整往返",
+      "subtitle": "提示词从客户端进入 SDK，经 daemon 路由到 worker 内的 Host 与 Core；模型与工具在 Core 的控制下推进，最终以账本事实回到客户端。",
+      "keywords": [
+        "prompt",
+        "daemon",
+        "worker",
+        "Host",
+        "Core",
+        "账本"
+      ],
+      "route": "/flows/request-roundtrip/",
+      "text": "提示词从客户端进入 SDK，经 daemon 路由到 worker 内的 Host 与 Core；模型与工具在 Core 的控制下推进，最终以账本事实回到客户端。 提交提示 建立或复用会话 路由到 session worker 装配 Kernel 生成下一步 模型流式返回 结算并落账 受控工具执行（可选） 更新事件投影 呈现结果与轨迹"
+    },
+    {
+      "id": "flow:web-dual-transport",
+      "type": "flow",
+      "title": "Web 的两条通信路径",
+      "subtitle": "会话流量走页面 SDK 的 WebSocket；管理、资源与插件服务走同源 HTTP BFF，再由 Node SDK 连接 daemon。两条路径都不豁免权限检查。",
+      "keywords": [
+        "WebSocket",
+        "BFF",
+        "same-origin",
+        "agnes-v1",
+        "SDK browser"
+      ],
+      "route": "/flows/web-dual-transport/",
+      "text": "会话流量走页面 SDK 的 WebSocket；管理、资源与插件服务走同源 HTTP BFF，再由 Node SDK 连接 daemon。两条路径都不豁免权限检查。 读取 agnes-config 建立 WebSocket 会话 处理会话流量 同源管理 / 插件请求 Node SDK 本地连接 返回管理 / 插件结果"
+    },
+    {
+      "id": "flow:approval-decision",
+      "type": "flow",
+      "title": "审批、挂起与未知结果对账",
+      "subtitle": "人工决策只有一条持久寄存器 decision/state；答案不会重放已发生的 effect。等待期答案、迟到答案与未开始调用有三种明确结算。",
+      "keywords": [
+        "decision/state",
+        "approval-resume",
+        "TOOL_NOT_STARTED",
+        "unknown outcome",
+        "人工核对"
+      ],
+      "route": "/flows/approval-decision/",
+      "text": "人工决策只有一条持久寄存器 decision/state；答案不会重放已发生的 effect。等待期答案、迟到答案与未开始调用有三种明确结算。 提交一次性候选 生成 decision handle 登记 open question 送达审批请求 人工回答 等待期答案随未知结果消费 approval-resume 续接 记录结算"
+    },
+    {
+      "id": "flow:plugin-hot-update",
+      "type": "flow",
+      "title": "插件发布与热更新",
+      "subtitle": "已验证快照组合成 runtime target 与 generation；新会话绑定新代码，保留会话维持原代码与匹配的客户端模块。",
+      "keywords": [
+        "generation",
+        "runtime target",
+        "reconcile",
+        "package-manager",
+        "热更新",
+        "补偿"
+      ],
+      "route": "/flows/plugin-hot-update/",
+      "text": "已验证快照组合成 runtime target 与 generation；新会话绑定新代码，保留会话维持原代码与匹配的客户端模块。 发布代码或包 创建 generation 组合 runtime target 约束事务内 reconcile 绑定 generation 重建客户端 roster 补偿或要求重建"
+    },
+    {
+      "id": "flow:failure-recovery",
+      "type": "flow",
+      "title": "取消、失败与恢复",
+      "subtitle": "取消与失败先成为账本事实；daemon 用反向列表关闭，worker 宽限排空；未知结果保留人工对账，而不是自动重派。",
+      "keywords": [
+        "取消",
+        "失败",
+        "恢复",
+        "反向列表",
+        "unknown",
+        "worker 生命周期"
+      ],
+      "route": "/flows/failure-recovery/",
+      "text": "取消与失败先成为账本事实；daemon 用反向列表关闭，worker 宽限排空；未知结果保留人工对账，而不是自动重派。 取消或失败发生 区分 definite 与 unknown 持久化事实 停止接单与计时器 宽限排空与强制超时 释放资源 读取投影并恢复"
+    },
+    {
+      "id": "package:ai",
+      "type": "package",
+      "title": "@agnes/ai",
+      "subtitle": "ai",
+      "keywords": [
+        "ai",
+        "ai-base-code",
+        ".",
+        "./model-adapter",
+        "./testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fai",
+      "text": " ai . ./model-adapter ./testkit"
+    },
+    {
+      "id": "package:base",
+      "type": "package",
+      "title": "@agnes/base",
+      "subtitle": "base",
+      "keywords": [
+        "base",
+        "ai-base-code",
+        ".",
+        "./search",
+        "./computer-use",
+        "./schedule",
+        "./approval-policy",
+        "./testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fbase",
+      "text": " base . ./search ./computer-use ./schedule ./approval-policy ./testkit ./presets/* ./plan-mode ./sandbox ./plugin-creator ./provided-contracts"
+    },
+    {
+      "id": "package:batch",
+      "type": "package",
+      "title": "@agnes/batch",
+      "subtitle": "batch",
+      "keywords": [
+        "batch",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fbatch",
+      "text": " batch ."
+    },
+    {
+      "id": "package:bridges",
+      "type": "package",
+      "title": "@agnes/bridges",
+      "subtitle": "bridges",
+      "keywords": [
+        "bridges",
+        "supporting",
+        ".",
+        "./convert",
+        "./trajectory",
+        "./data/*"
+      ],
+      "route": "/source-tree/?path=packages%2Fbridges",
+      "text": " bridges . ./convert ./trajectory ./data/*"
+    },
+    {
+      "id": "package:channels",
+      "type": "package",
+      "title": "@agnes/channels",
+      "subtitle": "channels",
+      "keywords": [
+        "channels",
+        "supporting",
+        ".",
+        "./adapter",
+        "./testkit",
+        "./bridge"
+      ],
+      "route": "/source-tree/?path=packages%2Fchannels",
+      "text": " channels . ./adapter ./testkit ./bridge"
+    },
+    {
+      "id": "package:cli",
+      "type": "package",
+      "title": "@agnes/cli",
+      "subtitle": "cli",
+      "keywords": [
+        "cli",
+        "clients",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fcli",
+      "text": " cli ."
+    },
+    {
+      "id": "package:cli-tui",
+      "type": "package",
+      "title": "@agnes/cli-tui",
+      "subtitle": "cli-tui",
+      "keywords": [
+        "cli-tui",
+        "clients",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fcli-tui",
+      "text": " cli-tui ."
+    },
+    {
+      "id": "package:code",
+      "type": "package",
+      "title": "@agnes/code",
+      "subtitle": "code",
+      "keywords": [
+        "code",
+        "ai-base-code",
+        ".",
+        "./runtime",
+        "./runtime/testkit",
+        "./presets/*"
+      ],
+      "route": "/source-tree/?path=packages%2Fcode",
+      "text": " code . ./runtime ./runtime/testkit ./presets/*"
+    },
+    {
+      "id": "package:cordis",
+      "type": "package",
+      "title": "@agnes/cordis",
+      "subtitle": "Vendored Cordis core (source: @deepseek-ai/cordis@4.0.2, see VENDORED.md)",
+      "keywords": [
+        "cordis",
+        "plugin-runtime",
+        ".",
+        "./host"
+      ],
+      "route": "/source-tree/?path=packages%2Fcordis",
+      "text": "Vendored Cordis core (source: @deepseek-ai/cordis@4.0.2, see VENDORED.md) cordis . ./host"
+    },
+    {
+      "id": "package:cordis-loader",
+      "type": "package",
+      "title": "@agnes/cordis-loader",
+      "subtitle": "cordis-loader",
+      "keywords": [
+        "cordis-loader",
+        "plugin-runtime",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fcordis-loader",
+      "text": " cordis-loader ."
+    },
+    {
+      "id": "package:core",
+      "type": "package",
+      "title": "@agnes/core",
+      "subtitle": "core",
+      "keywords": [
+        "core",
+        "core",
+        ".",
+        "./artifacts",
+        "./command-table",
+        "./testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore",
+      "text": " core . ./artifacts ./command-table ./testkit"
+    },
+    {
+      "id": "package:core-child-control",
+      "type": "package",
+      "title": "@agnes/core-child-control",
+      "subtitle": "core-child-control",
+      "keywords": [
+        "core-child-control",
+        "core",
+        ".",
+        "./child/admission",
+        "./child/allowlist",
+        "./child/credits",
+        "./child/directory",
+        "./child/events"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore-child-control",
+      "text": " core-child-control . ./child/admission ./child/allowlist ./child/credits ./child/directory ./child/events ./child/store ./child/types"
+    },
+    {
+      "id": "package:core-common",
+      "type": "package",
+      "title": "@agnes/core-common",
+      "subtitle": "core-common",
+      "keywords": [
+        "core-common",
+        "core",
+        ".",
+        "./command-table/hard-block",
+        "./command-table/outward",
+        "./command-table/prefix",
+        "./command-table/rules",
+        "./command-table/split"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore-common",
+      "text": " core-common . ./command-table/hard-block ./command-table/outward ./command-table/prefix ./command-table/rules ./command-table/split ./context-diagnostics ./ids ./request/sha256-node ./request/sha256-portable ./jcs ./loop/registry ./request/hash ./step/op-state ./step/preset ./types ./workspace-path"
+    },
+    {
+      "id": "package:core-effects",
+      "type": "package",
+      "title": "@agnes/core-effects",
+      "subtitle": "core-effects",
+      "keywords": [
+        "core-effects",
+        "core",
+        ".",
+        "./effects/approval-answer",
+        "./effects/effect",
+        "./effects/execute-permits",
+        "./effects/fs-guard",
+        "./effects/platform-facts"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore-effects",
+      "text": " core-effects . ./effects/approval-answer ./effects/effect ./effects/execute-permits ./effects/fs-guard ./effects/platform-facts ./effects/remote-transport ./effects/runtime ./effects/scheduler ./effects/seams ./effects/tool-context ./effects/tool-dispatch ./effects/tool-providers ./effects/tool-result ./effects/tool-runtime ./effects/wrap ./workspace/runtime"
+    },
+    {
+      "id": "package:core-ledger",
+      "type": "package",
+      "title": "@agnes/core-ledger",
+      "subtitle": "core-ledger",
+      "keywords": [
+        "core-ledger",
+        "core",
+        ".",
+        "./invariants/core-checks",
+        "./invariants/registry",
+        "./log/delivery-marker",
+        "./log/fork-seed",
+        "./log/integrity"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore-ledger",
+      "text": " core-ledger . ./invariants/core-checks ./invariants/registry ./log/delivery-marker ./log/fork-seed ./log/integrity ./log/memory-storage ./log/relations ./log/scan-pages ./log/session-log ./log/storage ./log/verified-head ./project/cache-health ./project/clip ./project/deliverables ./project/child-trace-cache ./project/named ./project/rlaf ./project/surface ./project/trace ./project/turns ./project/ui-inline-slots ./project/ui-live-slots ./project/ui ./project/usage ./reduce/chunked-map ./reduce/reducer ./reduce/refinement-entry-meta ./reduce/refinement-run ./reduce/refinement-save ./reduce/shapes ./reduce/state ./reduce/tracker ./registry/owner-batch ./project/fact-chain ./testkit/encode-ledger-state"
+    },
+    {
+      "id": "package:cosmokit",
+      "type": "package",
+      "title": "@agnes/cosmokit",
+      "subtitle": "Vendored utilities (source: @deepseek-ai/cosmokit@1.8.3, see VENDORED.md)",
+      "keywords": [
+        "cosmokit",
+        "supporting",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fcosmokit",
+      "text": "Vendored utilities (source: @deepseek-ai/cosmokit@1.8.3, see VENDORED.md) cosmokit ."
+    },
+    {
+      "id": "package:daemon",
+      "type": "package",
+      "title": "@agnes/daemon",
+      "subtitle": "daemon",
+      "keywords": [
+        "daemon",
+        "daemon",
+        ".",
+        "./local",
+        "./packages",
+        "./worker"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon",
+      "text": " daemon . ./local ./packages ./worker"
+    },
+    {
+      "id": "package:daemon-admin",
+      "type": "package",
+      "title": "@agnes/daemon-admin",
+      "subtitle": "daemon-admin",
+      "keywords": [
+        "daemon-admin",
+        "daemon",
+        ".",
+        "./index",
+        "./package-actual-identity",
+        "./package-readiness",
+        "./packages/admin-surface",
+        "./packages/client-modules"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon-admin",
+      "text": " daemon-admin . ./index ./package-actual-identity ./package-readiness ./packages/admin-surface ./packages/client-modules ./packages/default-helper-state ./packages/default-helpers ./packages/handler ./packages/index ./packages/local-examples ./packages/community-discovery ./packages/operations ./packages/permissions ./packages/plugin-source ./packages/project ./packages/runtime-references ./packages/skill-import ./plugin-tree-surface ./resources/adapters ./resources/admin-surface ./resources/index ./app-server ./packages/authoring-tests ./runtime-doctor ./webhooks ./packages/agent-launches"
+    },
+    {
+      "id": "package:daemon-foundation",
+      "type": "package",
+      "title": "@agnes/daemon-foundation",
+      "subtitle": "daemon-foundation",
+      "keywords": [
+        "daemon-foundation",
+        "daemon",
+        ".",
+        "./desktop",
+        "./composite-desired",
+        "./index",
+        "./jobs/repo",
+        "./jobs/schedule"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon-foundation",
+      "text": " daemon-foundation . ./desktop ./composite-desired ./index ./jobs/repo ./jobs/schedule ./jobs/scheduler ./jobs/service ./lease/lease ./lease/reclaim ./local/attached ./local/bundled-app ./local/endpoint ./local/meta ./local/notice ./local/ports ./local/preview ./local/tail ./registry ./rpc ./storage/claims-table ./storage/command-journal ./storage/composite-target-store ./storage/lister ./storage/sidebar-sessions ./storage/sidebar-memory ./storage/session-ownership ./storage/session-preferences ./storage/source-auth-rotation ./storage/table ./storage/workspaces ./workspace-binding ./jobs/bound-wakes ./storage/managed-chat-authority"
+    },
+    {
+      "id": "package:daemon-rpc",
+      "type": "package",
+      "title": "@agnes/daemon-rpc",
+      "subtitle": "daemon-rpc",
+      "keywords": [
+        "daemon-rpc",
+        "daemon",
+        ".",
+        "./index",
+        "./local/artifact-read-authority",
+        "./local/artifact-read",
+        "./local/auth",
+        "./local/command-binding"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon-rpc",
+      "text": " daemon-rpc . ./index ./local/artifact-read-authority ./local/artifact-read ./local/auth ./local/command-binding ./local/command-queue ./local/computer-use-control ./local/follow-up-runner ./local/index ./local/methods/acp ./local/methods/agnes ./local/methods/artifacts ./local/methods/config ./local/methods/diagnostics ./local/methods/session-environment ./local/methods/extensions ./local/methods/session-workspace-reveal ./local/methods/session-preferences ./local/methods/session-selection ./local/methods/refinement ./local/methods/session-voice ./local/methods/surfaces ./local/methods/workspaces ./local/plan-commands ./local/project ./local/prompter ./local/session-admission ./local/sessions ./local/methods/admin ./local/methods/doctor ./local/methods/prompt-trace ./local/methods/fact-chain ./local/methods/feedback ./streams ./local/methods/profile-services"
+    },
+    {
+      "id": "package:daemon-surfaces",
+      "type": "package",
+      "title": "@agnes/daemon-surfaces",
+      "subtitle": "daemon-surfaces",
+      "keywords": [
+        "daemon-surfaces",
+        "daemon",
+        ".",
+        "./index",
+        "./surfaces/artifact-resolver",
+        "./surfaces/boot-coordination",
+        "./surfaces/controller",
+        "./surfaces/deploy-dir"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon-surfaces",
+      "text": " daemon-surfaces . ./index ./surfaces/artifact-resolver ./surfaces/boot-coordination ./surfaces/controller ./surfaces/deploy-dir ./surfaces/deployment-policy ./surfaces/health ./surfaces/local-runtime ./surfaces/mount-proxy ./surfaces/routes ./surfaces/secret-resolver ./surfaces/security-headers ./surfaces/types ./surfaces/windows-runtime ./managed ./managed-process"
+    },
+    {
+      "id": "package:distribution",
+      "type": "package",
+      "title": "@agnes/distribution",
+      "subtitle": "distribution",
+      "keywords": [
+        "distribution",
+        "supporting",
+        ".",
+        "./refinement-model"
+      ],
+      "route": "/source-tree/?path=packages%2Fdistribution",
+      "text": " distribution . ./refinement-model"
+    },
+    {
+      "id": "package:error-sanitization",
+      "type": "package",
+      "title": "@agnes/error-sanitization",
+      "subtitle": "error-sanitization",
+      "keywords": [
+        "error-sanitization",
+        "supporting",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Ferror-sanitization",
+      "text": " error-sanitization ."
+    },
+    {
+      "id": "package:extension-api",
+      "type": "package",
+      "title": "@agnes/extension-api",
+      "subtitle": "extension-api",
+      "keywords": [
+        "extension-api",
+        "protocol",
+        ".",
+        "./host",
+        "./mcp-naming",
+        "./seams",
+        "./testkit",
+        "./testkit/persistence-contract"
+      ],
+      "route": "/source-tree/?path=packages%2Fextension-api",
+      "text": " extension-api . ./host ./mcp-naming ./seams ./testkit ./testkit/persistence-contract ./channel-contract"
+    },
+    {
+      "id": "package:git-worktree-contract",
+      "type": "package",
+      "title": "@agnes/git-worktree-contract",
+      "subtitle": "git-worktree-contract",
+      "keywords": [
+        "git-worktree-contract",
+        "protocol",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fgit-worktree-contract",
+      "text": " git-worktree-contract ."
+    },
+    {
+      "id": "package:history-index",
+      "type": "package",
+      "title": "@agnes/history-index",
+      "subtitle": "history-index",
+      "keywords": [
+        "history-index",
+        "core",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fhistory-index",
+      "text": " history-index ."
+    },
+    {
+      "id": "package:host",
+      "type": "package",
+      "title": "@agnes/host",
+      "subtitle": "host",
+      "keywords": [
+        "host",
+        "host",
+        ".",
+        "./testkit",
+        "./testkit/plugin-registration",
+        "./author-testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost",
+      "text": " host . ./testkit ./testkit/plugin-registration ./author-testkit"
+    },
+    {
+      "id": "package:host-artifacts",
+      "type": "package",
+      "title": "@agnes/host-artifacts",
+      "subtitle": "host-artifacts",
+      "keywords": [
+        "host-artifacts",
+        "host",
+        ".",
+        "./artifact-gc-candidate-scanner",
+        "./artifact-ledger-refs",
+        "./artifact-read-store",
+        "./artifact-ref-index",
+        "./artifact-retention-protection"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-artifacts",
+      "text": " host-artifacts . ./artifact-gc-candidate-scanner ./artifact-ledger-refs ./artifact-read-store ./artifact-ref-index ./artifact-retention-protection ./computer-use-artifact-gc ./private-artifact-store ./request-media-runtime ./trajectory-contract ./trajectory-lifecycle ./trajectory-network ./object-gc"
+    },
+    {
+      "id": "package:host-common",
+      "type": "package",
+      "title": "@agnes/host-common",
+      "subtitle": "host-common",
+      "keywords": [
+        "host-common",
+        "host",
+        ".",
+        "./assemble/owner-ledger",
+        "./assemble/provider-lifetime",
+        "./assemble/provider-registry",
+        "./assemble/service-binding",
+        "./command-policy"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-common",
+      "text": " host-common . ./assemble/owner-ledger ./assemble/provider-lifetime ./assemble/provider-registry ./assemble/service-binding ./command-policy ./configuration-lock ./errors ./packages/capabilities ./packages/compat ./packages/lock-state ./packages/lockfile ./packages/manager ./packages/sources ./packages/trust-gate ./packages/workspace ./paths ./presets/index ./presets/admission ./presets/merge ./presets/permission ./presets/provider ./presets/resolve ./presets/types ./presets/view ./profile/agent ./profile/canonical ./profile/composition-freeze ./profile/composition ./profile/computer-use ./profile/demo ./profile/isolation ./profile/model-compatibility ./profile/policy-digest ./profile/resolve ./profile/saved-profile ./profile/sandbox-startup ./profile/templates ./profile/types ./profile-policy ./publication-dispatch ./publication-gate ./quiet-state ./session-file-access ./session-tree-schema ./workspace-authority ./workspace-policy ./home-layout ./home-initialize ./profile/provider-selection"
+    },
+    {
+      "id": "package:host-computer-use",
+      "type": "package",
+      "title": "@agnes/host-computer-use",
+      "subtitle": "host-computer-use",
+      "keywords": [
+        "host-computer-use",
+        "host",
+        ".",
+        "./computer-use/app-admission",
+        "./computer-use/driver-lock",
+        "./computer-use/driver-operation-runtime",
+        "./computer-use/host-dispatch",
+        "./computer-use/host-enforcement"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-computer-use",
+      "text": " host-computer-use . ./computer-use/app-admission ./computer-use/driver-lock ./computer-use/driver-operation-runtime ./computer-use/host-dispatch ./computer-use/host-enforcement ./computer-use/lazy-runtime ./computer-use/linux-driver-archive ./computer-use/linux-driver-backend ./computer-use/linux-driver-download ./computer-use/linux-driver-install ./computer-use/linux-driver-verifier ./computer-use/linux-live-app-identity ./computer-use/locked-package-mutation-runtime ./computer-use/locked-package-receipts-sqlite ./computer-use/macos-driver-archive ./computer-use/macos-driver-backend ./computer-use/macos-driver-download ./computer-use/macos-driver-install ./computer-use/macos-driver-verifier ./computer-use/macos-live-app-identity ./computer-use/rescue ./computer-use/status ./computer-use/windows-driver-archive ./computer-use/windows-driver-backend ./computer-use/windows-driver-download ./computer-use/windows-driver-install ./computer-use/windows-driver-verifier ./computer-use/computer-use-driver-lock.json"
+    },
+    {
+      "id": "package:host-extensions",
+      "type": "package",
+      "title": "@agnes/host-extensions",
+      "subtitle": "host-extensions",
+      "keywords": [
+        "host-extensions",
+        "host",
+        ".",
+        "./assemble/ext-rows",
+        "./assemble/extension-ports",
+        "./assemble/packages",
+        "./assemble/seams-cordis",
+        "./contracts/adapters"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-extensions",
+      "text": " host-extensions . ./assemble/ext-rows ./assemble/extension-ports ./assemble/packages ./assemble/seams-cordis ./contracts/adapters ./deploy/index ./ext-host/activation-barrier ./ext-host/api-proxy ./ext-host/api ./ext-host/builtin-row-host ./ext-host/disposers ./ext-host/extension-isolation-selector ./ext-host/extension-owners ./ext-host/extension-status-book ./ext-host/hooks-isolation-assembly ./ext-host/hooks-isolation-client ./ext-host/index ./ext-host/invocation ./ext-host/lease ./ext-host/loader ./ext-host/managed-host ./ext-host/manifest ./ext-host/ports ./ext-host/preflight ./ext-host/row-extension-api ./ext-host/row-extension-host ./ext-host/row-services ./ext-host/service-context ./ext-host/service-invocation ./ext-host/services ./ext-host/session-bindings ./resources/index ./resources/mcp-manage-port ./resources/mcp ./resources/plugin-manage-port ./resources/refinement-skill-archive ./resources/refinement-skill-install ./resources/skill-install-files ./resources/skill-install-port ./resources/skill-install ./resources/skill-preload ./resources/skill-read-roots ./resources/skills ./profile/runtime ./profile/activation ./profile/owned-store ./profile/wakes ./profile/managed ./profile/managed-sessions ./profile/streams ./assemble/host-grants ./profile/bundled-app-channels ./profile/channel-runtime ./profile/bundled-app ./profile/channel-targets ./profile/channel-pairing"
+    },
+    {
+      "id": "package:host-infrastructure",
+      "type": "package",
+      "title": "@agnes/host-infrastructure",
+      "subtitle": "host-infrastructure",
+      "keywords": [
+        "host-infrastructure",
+        "host",
+        ".",
+        "./adapters/codex-credentials",
+        "./adapters/credential-files",
+        "./adapters/credential-store",
+        "./adapters/ddl",
+        "./adapters/detached-process"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-infrastructure",
+      "text": " host-infrastructure . ./adapters/codex-credentials ./adapters/credential-files ./adapters/credential-store ./adapters/ddl ./adapters/detached-process ./adapters/exec-remote ./adapters/exec ./adapters/file-secrets-dir ./adapters/fs-io-local ./adapters/fs-io-remote ./adapters/fs-io ./adapters/fs ./adapters/mcp-oauth-store ./adapters/net ./adapters/platform-win32 ./adapters/platform ./adapters/powershell-command ./adapters/powershell ./adapters/process-identity-default ./adapters/process-identity ./adapters/process ./adapters/public-fetch/index ./adapters/public-fetch/network ./adapters/remote-transport ./adapters/sandbox-local ./adapters/session-environment ./adapters/secrets ./adapters/session-workspace ./adapters/sql-guard ./adapters/sqlite-durability ./adapters/storage-provider ./adapters/storage-sqlite ./admin-session-selection ./audit ./codex-login ./configuration ./sandbox-readiness-manager ./sandbox-seam ./session-workspace-runtime ./workspace-hook-loader ./workspace-invocation-resolver ./workspace-seam-contexts ./git-worktrees ./workspace ./doctor ./system-prompt-settings ./refinement-registry ./refinement-settings ./voice-settings ./request-traces ./sandbox-read-paths ./sandbox-workspace-ancestor ./documents-directory ./windows-acl/policy ./windows-acl/journal ./windows-acl/leases ./windows-acl/authority ./windows-acl/execution ./windows-acl/host-platform"
+    },
+    {
+      "id": "package:host-providers",
+      "type": "package",
+      "title": "@agnes/host-providers",
+      "subtitle": "host-providers",
+      "keywords": [
+        "host-providers",
+        "host",
+        ".",
+        "./adapters/platform-provider",
+        "./adapters/sandbox-providers",
+        "./assemble/compaction-engines",
+        "./assemble/compaction",
+        "./assemble/contracts"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-providers",
+      "text": " host-providers . ./adapters/platform-provider ./adapters/sandbox-providers ./assemble/compaction-engines ./assemble/compaction ./assemble/contracts ./assemble/isolation-inventory ./assemble/loop-selection ./assemble/deferred-invocations ./assemble/loops ./assemble/model-adapters ./assemble/model-runtime ./assemble/ordinary-rows ./assemble/preset-rows ./assemble/provider-selection ./assemble/provider ./assemble/routes ./assemble/run-plan ./assemble/seam-kinds ./assemble/seam-rows ./assemble/skill-row ./assemble/tool-providers ./profile/bundles-reader ./profile/sandbox-state ./profile/session-environment ./profile/session-sandbox-windows ./profile/composition-state ./runtime-generation-view ./runtime-hot-policy ./runtime-mutation-gate ./runtime-plugin-catalogue ./runtime-session-overlay ./runtime-target-builder ./runtime-target-publisher ./runtime-target-report ./runtime-target-resource-bootstrap ./assemble/reference-resolvers ./assemble/reference-text ./assemble/reference-history"
+    },
+    {
+      "id": "package:intelligent-ui-contract",
+      "type": "package",
+      "title": "@agnes/intelligent-ui-contract",
+      "subtitle": "intelligent-ui-contract",
+      "keywords": [
+        "intelligent-ui-contract",
+        "protocol",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fintelligent-ui-contract",
+      "text": " intelligent-ui-contract ."
+    },
+    {
+      "id": "package:judgment",
+      "type": "package",
+      "title": "@agnes/judgment",
+      "subtitle": "judgment",
+      "keywords": [
+        "judgment",
+        "supporting",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fjudgment",
+      "text": " judgment ."
+    },
+    {
+      "id": "package:judgment-ui",
+      "type": "package",
+      "title": "@agnes/judgment-ui",
+      "subtitle": "Browser settings source for the judgment optional package",
+      "keywords": [
+        "judgment-ui",
+        "web-ui",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fjudgment-ui",
+      "text": "Browser settings source for the judgment optional package judgment-ui ."
+    },
+    {
+      "id": "package:loop-default",
+      "type": "package",
+      "title": "@agnes/loop-default",
+      "subtitle": "loop-default",
+      "keywords": [
+        "loop-default",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Floop-default",
+      "text": " loop-default ."
+    },
+    {
+      "id": "package:loop-jev",
+      "type": "package",
+      "title": "@agnes/loop-jev",
+      "subtitle": "loop-jev",
+      "keywords": [
+        "loop-jev",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Floop-jev",
+      "text": " loop-jev ."
+    },
+    {
+      "id": "package:memory-file",
+      "type": "package",
+      "title": "@agnes/memory-file",
+      "subtitle": "memory-file",
+      "keywords": [
+        "memory-file",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fmemory-file",
+      "text": " memory-file ."
+    },
+    {
+      "id": "package:model-adapters",
+      "type": "package",
+      "title": "@agnes/model-adapters",
+      "subtitle": "model-adapters",
+      "keywords": [
+        "model-adapters",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fmodel-adapters",
+      "text": " model-adapters ."
+    },
+    {
+      "id": "package:observability",
+      "type": "package",
+      "title": "@agnes/observability",
+      "subtitle": "observability",
+      "keywords": [
+        "observability",
+        "supporting",
+        ".",
+        "./contract",
+        "./testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fobservability",
+      "text": " observability . ./contract ./testkit"
+    },
+    {
+      "id": "package:package-isolation",
+      "type": "package",
+      "title": "@agnes/package-isolation",
+      "subtitle": "package-isolation",
+      "keywords": [
+        "package-isolation",
+        "plugin-runtime",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fpackage-isolation",
+      "text": " package-isolation ."
+    },
+    {
+      "id": "package:package-manager",
+      "type": "package",
+      "title": "@agnes/package-manager",
+      "subtitle": "package-manager",
+      "keywords": [
+        "package-manager",
+        "plugin-runtime",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fpackage-manager",
+      "text": " package-manager ."
+    },
+    {
+      "id": "package:plugin-runtime",
+      "type": "package",
+      "title": "@agnes/plugin-runtime",
+      "subtitle": "plugin-runtime",
+      "keywords": [
+        "plugin-runtime",
+        "plugin-runtime",
+        ".",
+        "./host",
+        "./bundled",
+        "./testkit",
+        "./provided-externals",
+        "./deferred-contract"
+      ],
+      "route": "/source-tree/?path=packages%2Fplugin-runtime",
+      "text": " plugin-runtime . ./host ./bundled ./testkit ./provided-externals ./deferred-contract ./channel-contract"
+    },
+    {
+      "id": "package:plugin-streams",
+      "type": "package",
+      "title": "@agnes/plugin-streams",
+      "subtitle": "plugin-streams",
+      "keywords": [
+        "plugin-streams",
+        "plugin-runtime",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fplugin-streams",
+      "text": " plugin-streams ."
+    },
+    {
+      "id": "package:protocol",
+      "type": "package",
+      "title": "@agnes/protocol",
+      "subtitle": "protocol",
+      "keywords": [
+        "protocol",
+        "protocol",
+        ".",
+        "./command-line",
+        "./intelligent-ui",
+        "./layout",
+        "./gen/*"
+      ],
+      "route": "/source-tree/?path=packages%2Fprotocol",
+      "text": " protocol . ./command-line ./intelligent-ui ./layout ./gen/*"
+    },
+    {
+      "id": "package:protocol-validation",
+      "type": "package",
+      "title": "@agnes/protocol-validation",
+      "subtitle": "protocol-validation",
+      "keywords": [
+        "protocol-validation",
+        "protocol",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fprotocol-validation",
+      "text": " protocol-validation ."
+    },
+    {
+      "id": "package:resource-control-cli",
+      "type": "package",
+      "title": "@agnes/resource-control-cli",
+      "subtitle": "resource-control-cli",
+      "keywords": [
+        "resource-control-cli",
+        "resource-governance",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-cli",
+      "text": " resource-control-cli ."
+    },
+    {
+      "id": "package:resource-control-contracts",
+      "type": "package",
+      "title": "@agnes/resource-control-contracts",
+      "subtitle": "resource-control-contracts",
+      "keywords": [
+        "resource-control-contracts",
+        "resource-governance",
+        ".",
+        "./schema",
+        "./mcp-presets"
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-contracts",
+      "text": " resource-control-contracts . ./schema ./mcp-presets"
+    },
+    {
+      "id": "package:resource-control-daemon",
+      "type": "package",
+      "title": "@agnes/resource-control-daemon",
+      "subtitle": "resource-control-daemon",
+      "keywords": [
+        "resource-control-daemon",
+        "resource-governance",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-daemon",
+      "text": " resource-control-daemon ."
+    },
+    {
+      "id": "package:resource-control-runtime",
+      "type": "package",
+      "title": "@agnes/resource-control-runtime",
+      "subtitle": "resource-control-runtime",
+      "keywords": [
+        "resource-control-runtime",
+        "resource-governance",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-runtime",
+      "text": " resource-control-runtime ."
+    },
+    {
+      "id": "package:resource-control-store",
+      "type": "package",
+      "title": "@agnes/resource-control-store",
+      "subtitle": "resource-control-store",
+      "keywords": [
+        "resource-control-store",
+        "resource-governance",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-store",
+      "text": " resource-control-store ."
+    },
+    {
+      "id": "package:resource-control-web",
+      "type": "package",
+      "title": "@agnes/resource-control-web",
+      "subtitle": "resource-control-web",
+      "keywords": [
+        "resource-control-web",
+        "resource-governance",
+        "./credentials",
+        "./credentials-locale",
+        "./credentials-api",
+        "./credential-create",
+        "./admin",
+        "./api"
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-web",
+      "text": " resource-control-web ./credentials ./credentials-locale ./credentials-api ./credential-create ./admin ./api ./locale-shell ./standalone ./types"
+    },
+    {
+      "id": "package:resource-control-worker",
+      "type": "package",
+      "title": "@agnes/resource-control-worker",
+      "subtitle": "resource-control-worker",
+      "keywords": [
+        "resource-control-worker",
+        "resource-governance",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-worker",
+      "text": " resource-control-worker ."
+    },
+    {
+      "id": "package:runtime-python",
+      "type": "package",
+      "title": "@agnes/runtime-python",
+      "subtitle": "runtime-python",
+      "keywords": [
+        "runtime-python",
+        "ai-base-code",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fruntime-python",
+      "text": " runtime-python ."
+    },
+    {
+      "id": "package:sandbox-remote",
+      "type": "package",
+      "title": "@agnes/sandbox-remote",
+      "subtitle": "sandbox-remote",
+      "keywords": [
+        "sandbox-remote",
+        "host",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fsandbox-remote",
+      "text": " sandbox-remote ."
+    },
+    {
+      "id": "package:sdk",
+      "type": "package",
+      "title": "@agnes/sdk",
+      "subtitle": "sdk",
+      "keywords": [
+        "sdk",
+        "clients",
+        ".",
+        "./browser",
+        "./surface",
+        "./composer-selection",
+        "./owned-store",
+        "./managed-service"
+      ],
+      "route": "/source-tree/?path=packages%2Fsdk",
+      "text": " sdk . ./browser ./surface ./composer-selection ./owned-store ./managed-service ./streams"
+    },
+    {
+      "id": "package:superagent",
+      "type": "package",
+      "title": "@agnes/superagent",
+      "subtitle": "superagent",
+      "keywords": [
+        "superagent",
+        "supporting",
+        ".",
+        "./panel-api"
+      ],
+      "route": "/source-tree/?path=packages%2Fsuperagent",
+      "text": " superagent . ./panel-api"
+    },
+    {
+      "id": "package:superagent-ui",
+      "type": "package",
+      "title": "@agnes/superagent-ui",
+      "subtitle": "Browser panel source for the Superagent bundled package",
+      "keywords": [
+        "superagent-ui",
+        "web-ui",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fsuperagent-ui",
+      "text": "Browser panel source for the Superagent bundled package superagent-ui ."
+    },
+    {
+      "id": "package:system-node",
+      "type": "package",
+      "title": "@agnes/system-node",
+      "subtitle": "system-node",
+      "keywords": [
+        "system-node",
+        "host",
+        ".",
+        "./process-spawn",
+        "./process-detached",
+        "./windows-pipe",
+        "./node-flags",
+        "./owner-lock"
+      ],
+      "route": "/source-tree/?path=packages%2Fsystem-node",
+      "text": " system-node . ./process-spawn ./process-detached ./windows-pipe ./node-flags ./owner-lock ./process-broker ./native ./deployment-network ./realpath ./command-path ./windows-acl ./windows-acl-worker"
+    },
+    {
+      "id": "package:web",
+      "type": "package",
+      "title": "@agnes/web",
+      "subtitle": "web",
+      "keywords": [
+        "web",
+        "clients",
+        "./server",
+        "./dev",
+        "./presentation-renderers"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb",
+      "text": " web ./server ./dev ./presentation-renderers"
+    },
+    {
+      "id": "package:web-admin",
+      "type": "package",
+      "title": "@agnes/web-admin",
+      "subtitle": "web-admin",
+      "keywords": [
+        "web-admin",
+        "web-ui",
+        "./admin/plugins/admin",
+        "./admin/plugins/api",
+        "./admin/plugins/candidates",
+        "./admin/plugins/capability-review",
+        "./admin/plugins/control-panel",
+        "./admin/plugins/install-review"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-admin",
+      "text": " web-admin ./admin/plugins/admin ./admin/plugins/api ./admin/plugins/candidates ./admin/plugins/capability-review ./admin/plugins/control-panel ./admin/plugins/install-review ./admin/plugins/locales/admin ./admin/plugins/operation-feedback ./admin/plugins/locales/shell ./admin/plugins/session-loop ./admin/plugins/source-form ./admin/plugins/standalone ./admin/plugins/types ./agents ./admin/resources/api ./admin/resources/types ./oauth-controls ./permission-picker ./provider-picker ./settings ./settings/api ./settings/automation-locale ./settings/child-engines ./settings/choices ./settings/config-schemas ./settings/context ./settings/examples ./settings/feedback ./settings/hub ./settings/jobs-api ./settings/jobs-locales ./settings/jobs-panel ./settings/locales ./settings/memory ./settings/pages ./settings/refinement ./settings/registry ./settings/runtime-panels ./settings/schedule-model ./settings/schedules ./settings/search ./settings/security-status ./settings/session-choice ./settings/session-tools ./settings/side-models ./settings/voice ./settings/status-check ./settings/system-prompt ./settings/system-prompt-api ./settings/terminal-screen ./settings/triggers-api ./settings/triggers ./first-run"
+    },
+    {
+      "id": "package:web-client",
+      "type": "package",
+      "title": "@agnes/web-client",
+      "subtitle": "Author-facing API for Agnes web client modules (in-page plugins); WC6 of the web client modules design",
+      "keywords": [
+        "web-client",
+        "web-ui",
+        ".",
+        "./testkit"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-client",
+      "text": "Author-facing API for Agnes web client modules (in-page plugins); WC6 of the web client modules design web-client . ./testkit"
+    },
+    {
+      "id": "package:web-conversation",
+      "type": "package",
+      "title": "@agnes/web-conversation",
+      "subtitle": "web-conversation",
+      "keywords": [
+        "web-conversation",
+        "web-ui",
+        "./approval-card",
+        "./approval",
+        "./composer",
+        "./computer-use-pane",
+        "./computer-use-state",
+        "./computer-use"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-conversation",
+      "text": " web-conversation ./approval-card ./approval ./composer ./computer-use-pane ./computer-use-state ./computer-use ./conversation-card-layout ./conversation-visibility ./default-tool-cards ./document-preview ./goal-card ./live-projection ./markdown ./plan-mode ./presentation ./tool-icon ./trace-panel ./usage ./conversation-registry ./workbench/terminal ./workbench ./session-actions ./goal-renderers ./interaction-renderer"
+    },
+    {
+      "id": "package:web-foundation",
+      "type": "package",
+      "title": "@agnes/web-foundation",
+      "subtitle": "web-foundation",
+      "keywords": [
+        "web-foundation",
+        "web-ui",
+        "./appearance",
+        "./browser-log",
+        "./client-modules/runtime-status",
+        "./diagnostics-redact",
+        "./locale-bridge",
+        "./locale-catalog"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-foundation",
+      "text": " web-foundation ./appearance ./browser-log ./client-modules/runtime-status ./diagnostics-redact ./locale-bridge ./locale-catalog ./input-modality ./locale-preference ./locales/app ./locales/composer ./locales/computer-use ./locales/goal ./locales/index-shell ./locales/server-errors ./locales/session ./locales/settings ./locales/timeline ./locales/tool-cards ./skin ./theme ./testkit/locale"
+    },
+    {
+      "id": "package:web-server",
+      "type": "package",
+      "title": "@agnes/web-server",
+      "subtitle": "web-server",
+      "keywords": [
+        "web-server",
+        "web-ui",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-server",
+      "text": " web-server ."
+    },
+    {
+      "id": "package:web-slots",
+      "type": "package",
+      "title": "@agnes/web-slots",
+      "subtitle": "React-free declaration and lifecycle kernel for Agnes browser slots",
+      "keywords": [
+        "web-slots",
+        "web-ui",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-slots",
+      "text": "React-free declaration and lifecycle kernel for Agnes browser slots web-slots ."
+    },
+    {
+      "id": "package:web-ui",
+      "type": "package",
+      "title": "@agnes/web-ui",
+      "subtitle": "Web UI component layer: the only package allowed to import antd/@ant-design (spec 2026-09-24-web-ui-component-system-design)",
+      "keywords": [
+        "web-ui",
+        "web-ui",
+        ".",
+        "./html-preview-resources",
+        "./pdf-preview-document",
+        "./conversation",
+        "./x",
+        "./layers.css"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-ui",
+      "text": "Web UI component layer: the only package allowed to import antd/@ant-design (spec 2026-09-24-web-ui-component-system-design) web-ui . ./html-preview-resources ./pdf-preview-document ./conversation ./x ./layers.css ./components.css ./refinement.css ./tokens.css ./intelligent-ui.css ./terminal"
+    },
+    {
+      "id": "package:web-units",
+      "type": "package",
+      "title": "@agnes/web-units",
+      "subtitle": "Stable built-in web unit identities and contributes.client contracts for the Agnes web shell",
+      "keywords": [
+        "web-units",
+        "web-ui",
+        ".",
+        "./shell",
+        "./admin-pane-store",
+        "./locales/settings-shell",
+        "./diagnostics-types",
+        "./diagnostics-zip"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-units",
+      "text": "Stable built-in web unit identities and contributes.client contracts for the Agnes web shell web-units . ./shell ./admin-pane-store ./locales/settings-shell ./diagnostics-types ./diagnostics-zip ./diagnostics-viewer ./diagnostics-locale ./trace-locale ./message-feedback"
+    },
+    {
+      "id": "package:worker-runtime",
+      "type": "package",
+      "title": "@agnes/worker-runtime",
+      "subtitle": "worker-runtime",
+      "keywords": [
+        "worker-runtime",
+        "daemon",
+        "."
+      ],
+      "route": "/source-tree/?path=packages%2Fworker-runtime",
+      "text": " worker-runtime ."
+    },
+    {
+      "id": "behavior:参数/启动/运行目录",
+      "type": "behavior",
+      "title": "参数/启动/运行目录",
+      "subtitle": "packages/cli/src · packages/cli/launch/resources.ts",
+      "keywords": [
+        "cli",
+        "启动资源"
+      ],
+      "route": "/source-tree/?path=packages%2Fcli%2Fsrc",
+      "text": "参数/启动/运行目录 cli packages/cli/src 启动资源 packages/cli/launch/resources.ts"
+    },
+    {
+      "id": "behavior:TUI",
+      "type": "behavior",
+      "title": "TUI",
+      "subtitle": "packages/cli-tui/src",
+      "keywords": [
+        "cli-tui"
+      ],
+      "route": "/source-tree/?path=packages%2Fcli-tui%2Fsrc",
+      "text": "TUI cli-tui packages/cli-tui/src"
+    },
+    {
+      "id": "behavior:Web 展示与连接",
+      "type": "behavior",
+      "title": "Web 展示与连接",
+      "subtitle": "packages/web/src · packages/web-server/src",
+      "keywords": [
+        "web",
+        "web-server"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb%2Fsrc",
+      "text": "Web 展示与连接 web packages/web/src web-server packages/web-server/src"
+    },
+    {
+      "id": "behavior:Web 外观与语言基础",
+      "type": "behavior",
+      "title": "Web 外观与语言基础",
+      "subtitle": "packages/web-foundation/src",
+      "keywords": [
+        "web-foundation"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-foundation%2Fsrc",
+      "text": "Web 外观与语言基础 web-foundation packages/web-foundation/src"
+    },
+    {
+      "id": "behavior:Web 会话展示",
+      "type": "behavior",
+      "title": "Web 会话展示",
+      "subtitle": "packages/web-conversation/src",
+      "keywords": [
+        "web-conversation"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-conversation%2Fsrc",
+      "text": "Web 会话展示 web-conversation packages/web-conversation/src"
+    },
+    {
+      "id": "behavior:Web 管理与设置",
+      "type": "behavior",
+      "title": "Web 管理与设置",
+      "subtitle": "packages/web-admin/src",
+      "keywords": [
+        "web-admin"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-admin%2Fsrc",
+      "text": "Web 管理与设置 web-admin packages/web-admin/src"
+    },
+    {
+      "id": "behavior:前端插件与槽位",
+      "type": "behavior",
+      "title": "前端插件与槽位",
+      "subtitle": "packages/web-client/src · packages/web-slots/src · packages/web-units/src",
+      "keywords": [
+        "web-client",
+        "web-slots",
+        "web-units"
+      ],
+      "route": "/source-tree/?path=packages%2Fweb-client%2Fsrc",
+      "text": "前端插件与槽位 web-client packages/web-client/src web-slots packages/web-slots/src web-units packages/web-units/src"
+    },
+    {
+      "id": "behavior:协议/校验",
+      "type": "behavior",
+      "title": "协议/校验",
+      "subtitle": "packages/protocol/schema · packages/protocol/src/methods.ts · packages/protocol-validation/src",
+      "keywords": [
+        "protocol schema",
+        "method table",
+        "protocol-validation"
+      ],
+      "route": "/source-tree/?path=packages%2Fprotocol%2Fschema",
+      "text": "协议/校验 protocol schema packages/protocol/schema method table packages/protocol/src/methods.ts protocol-validation packages/protocol-validation/src"
+    },
+    {
+      "id": "behavior:插件流传输",
+      "type": "behavior",
+      "title": "插件流传输",
+      "subtitle": "packages/plugin-streams/src · packages/host-extensions/src/profile",
+      "keywords": [
+        "共享 gateway 与 broker",
+        "当前 profile 资源"
+      ],
+      "route": "/source-tree/?path=packages%2Fplugin-streams%2Fsrc",
+      "text": "插件流传输 共享 gateway 与 broker packages/plugin-streams/src 当前 profile 资源 packages/host-extensions/src/profile"
+    },
+    {
+      "id": "behavior:SDK 会话/传输",
+      "type": "behavior",
+      "title": "SDK 会话/传输",
+      "subtitle": "packages/sdk/src · packages/sdk/src/resource-control.node.ts · packages/sdk/src/package-admin.node.ts",
+      "keywords": [
+        "sdk",
+        "Node 资源管理",
+        "Node 包客户端"
+      ],
+      "route": "/source-tree/?path=packages%2Fsdk%2Fsrc",
+      "text": "SDK 会话/传输 sdk packages/sdk/src Node 资源管理 packages/sdk/src/resource-control.node.ts Node 包客户端 packages/sdk/src/package-admin.node.ts"
+    },
+    {
+      "id": "behavior:daemon/worker",
+      "type": "behavior",
+      "title": "daemon/worker",
+      "subtitle": "packages/daemon-foundation/src · packages/daemon-surfaces/src · packages/daemon-admin/src · packages/daemon-rpc/src · packages/daemon/src/supervisor · packages/daemon/src · packages/worker-runtime/src",
+      "keywords": [
+        "daemon-foundation",
+        "daemon-surfaces",
+        "daemon-admin",
+        "daemon-rpc",
+        "Daemon supervisor",
+        "daemon",
+        "worker-runtime"
+      ],
+      "route": "/source-tree/?path=packages%2Fdaemon-foundation%2Fsrc",
+      "text": "daemon/worker daemon-foundation packages/daemon-foundation/src daemon-surfaces packages/daemon-surfaces/src daemon-admin packages/daemon-admin/src daemon-rpc packages/daemon-rpc/src Daemon supervisor packages/daemon/src/supervisor daemon packages/daemon/src worker-runtime packages/worker-runtime/src"
+    },
+    {
+      "id": "behavior:可观测性 / 安全诊断",
+      "type": "behavior",
+      "title": "可观测性 / 安全诊断",
+      "subtitle": "packages/observability/src · packages/observability/src/contract.ts · packages/daemon-rpc/src/local/methods/diagnostics.ts",
+      "keywords": [
+        "observability",
+        "provider kind",
+        "diagnostics RPC"
+      ],
+      "route": "/source-tree/?path=packages%2Fobservability%2Fsrc",
+      "text": "可观测性 / 安全诊断 observability packages/observability/src provider kind packages/observability/src/contract.ts diagnostics RPC packages/daemon-rpc/src/local/methods/diagnostics.ts"
+    },
+    {
+      "id": "behavior:Intelligent UI kind 令牌",
+      "type": "behavior",
+      "title": "Intelligent UI kind 令牌",
+      "subtitle": "packages/intelligent-ui-contract/src",
+      "keywords": [
+        "intelligent-ui-contract"
+      ],
+      "route": "/source-tree/?path=packages%2Fintelligent-ui-contract%2Fsrc",
+      "text": "Intelligent UI kind 令牌 intelligent-ui-contract packages/intelligent-ui-contract/src"
+    },
+    {
+      "id": "behavior:UI 数据源解析",
+      "type": "behavior",
+      "title": "UI 数据源解析",
+      "subtitle": "packages/intelligent-ui-contract/src · packages/host/src/runtime/sessions/ui-data-source.ts",
+      "keywords": [
+        "合同",
+        "解析器"
+      ],
+      "route": "/source-tree/?path=packages%2Fintelligent-ui-contract%2Fsrc",
+      "text": "UI 数据源解析 合同 packages/intelligent-ui-contract/src 解析器 packages/host/src/runtime/sessions/ui-data-source.ts"
+    },
+    {
+      "id": "behavior:Git worktree kind 令牌",
+      "type": "behavior",
+      "title": "Git worktree kind 令牌",
+      "subtitle": "packages/git-worktree-contract/src",
+      "keywords": [
+        "git-worktree-contract"
+      ],
+      "route": "/source-tree/?path=packages%2Fgit-worktree-contract%2Fsrc",
+      "text": "Git worktree kind 令牌 git-worktree-contract packages/git-worktree-contract/src"
+    },
+    {
+      "id": "behavior:执行循环/恢复",
+      "type": "behavior",
+      "title": "执行循环/恢复",
+      "subtitle": "packages/core-common/src · packages/core-child-control/src · packages/core-ledger/src · packages/core-effects/src · packages/core/src/artifacts · packages/core/src",
+      "keywords": [
+        "core-common",
+        "core-child-control",
+        "core-ledger",
+        "core-effects",
+        "Core artifacts",
+        "core"
+      ],
+      "route": "/source-tree/?path=packages%2Fcore-common%2Fsrc",
+      "text": "执行循环/恢复 core-common packages/core-common/src core-child-control packages/core-child-control/src core-ledger packages/core-ledger/src core-effects packages/core-effects/src Core artifacts packages/core/src/artifacts core packages/core/src"
+    },
+    {
+      "id": "behavior:状态权威、副本与恢复",
+      "type": "behavior",
+      "title": "状态权威、副本与恢复",
+      "subtitle": "docs/develop/state-ownership.zh-CN.md",
+      "keywords": [
+        "状态归属"
+      ],
+      "route": "/source-tree/?path=docs%2Fdevelop%2Fstate-ownership.zh-CN.md",
+      "text": "状态权威、副本与恢复 状态归属 docs/develop/state-ownership.zh-CN.md"
+    },
+    {
+      "id": "behavior:provider 类型/统一生命周期/组合目录",
+      "type": "behavior",
+      "title": "provider 类型/统一生命周期/组合目录",
+      "subtitle": "packages/extension-api/src/provider-kind.ts · packages/extension-api/src/service-provider.ts · packages/host-common/src/assemble/provider-registry.ts · packages/host-common/src/assemble/service-binding.ts · packages/host-providers/src/assemble/provider-selection.ts · docs/develop/architecture-plugins.zh-CN.md",
+      "keywords": [
+        "类型合同",
+        "服务合同",
+        "注册表",
+        "绑定",
+        "选择",
+        "provider 架构"
+      ],
+      "route": "/source-tree/?path=packages%2Fextension-api%2Fsrc%2Fprovider-kind.ts",
+      "text": "provider 类型/统一生命周期/组合目录 类型合同 packages/extension-api/src/provider-kind.ts 服务合同 packages/extension-api/src/service-provider.ts 注册表 packages/host-common/src/assemble/provider-registry.ts 绑定 packages/host-common/src/assemble/service-binding.ts 选择 packages/host-providers/src/assemble/provider-selection.ts provider 架构 docs/develop/architecture-plugins.zh-CN.md"
+    },
+    {
+      "id": "behavior:配置/装配/凭据/平台",
+      "type": "behavior",
+      "title": "配置/装配/凭据/平台",
+      "subtitle": "packages/host-common/src · packages/host-infrastructure/src · packages/host-computer-use/src · packages/host-artifacts/src · packages/host-extensions/src · packages/host-providers/src · packages/host/src/runtime · packages/host/src · packages/system-node/src",
+      "keywords": [
+        "host-common",
+        "host-infrastructure",
+        "host-computer-use",
+        "host-artifacts",
+        "host-extensions",
+        "host-providers",
+        "Host runtime",
+        "host",
+        "system-node"
+      ],
+      "route": "/source-tree/?path=packages%2Fhost-common%2Fsrc",
+      "text": "配置/装配/凭据/平台 host-common packages/host-common/src host-infrastructure packages/host-infrastructure/src host-computer-use packages/host-computer-use/src host-artifacts packages/host-artifacts/src host-extensions packages/host-extensions/src host-providers packages/host-providers/src Host runtime packages/host/src/runtime host packages/host/src system-node packages/system-node/src"
+    },
+    {
+      "id": "behavior:模型/流解析",
+      "type": "behavior",
+      "title": "模型/流解析",
+      "subtitle": "packages/ai/src",
+      "keywords": [
+        "ai"
+      ],
+      "route": "/source-tree/?path=packages%2Fai%2Fsrc",
+      "text": "模型/流解析 ai packages/ai/src"
+    },
+    {
+      "id": "behavior:标准工具/接缝",
+      "type": "behavior",
+      "title": "标准工具/接缝",
+      "subtitle": "packages/base/extensions · packages/base/src",
+      "keywords": [
+        "base extensions",
+        "base"
+      ],
+      "route": "/source-tree/?path=packages%2Fbase%2Fextensions",
+      "text": "标准工具/接缝 base extensions packages/base/extensions base packages/base/src"
+    },
+    {
+      "id": "behavior:Code 工作流",
+      "type": "behavior",
+      "title": "Code 工作流",
+      "subtitle": "packages/code/src",
+      "keywords": [
+        "code"
+      ],
+      "route": "/source-tree/?path=packages%2Fcode%2Fsrc",
+      "text": "Code 工作流 code packages/code/src"
+    },
+    {
+      "id": "behavior:Cordis 生命周期",
+      "type": "behavior",
+      "title": "Cordis 生命周期",
+      "subtitle": "packages/cordis/src · packages/cordis-loader/src · packages/plugin-runtime/src",
+      "keywords": [
+        "cordis",
+        "cordis-loader",
+        "plugin-runtime"
+      ],
+      "route": "/source-tree/?path=packages%2Fcordis%2Fsrc",
+      "text": "Cordis 生命周期 cordis packages/cordis/src cordis-loader packages/cordis-loader/src plugin-runtime packages/plugin-runtime/src"
+    },
+    {
+      "id": "behavior:发行装配",
+      "type": "behavior",
+      "title": "发行装配",
+      "subtitle": "packages/distribution/src · packages/package-manager/src/release-policy.ts · packages/package-manager/templates",
+      "keywords": [
+        "distribution",
+        "发行策略及内置载荷",
+        "profile 模板"
+      ],
+      "route": "/source-tree/?path=packages%2Fdistribution%2Fsrc",
+      "text": "发行装配 distribution packages/distribution/src 发行策略及内置载荷 packages/package-manager/src/release-policy.ts profile 模板 packages/package-manager/templates"
+    },
+    {
+      "id": "behavior:包治理",
+      "type": "behavior",
+      "title": "包治理",
+      "subtitle": "packages/package-manager/src · packages/package-isolation/src",
+      "keywords": [
+        "package-manager",
+        "package-isolation"
+      ],
+      "route": "/source-tree/?path=packages%2Fpackage-manager%2Fsrc",
+      "text": "包治理 package-manager packages/package-manager/src package-isolation packages/package-isolation/src"
+    },
+    {
+      "id": "behavior:资源治理",
+      "type": "behavior",
+      "title": "资源治理",
+      "subtitle": "packages/resource-control-store/src · packages/resource-control-runtime/src · packages/resource-control-worker/src",
+      "keywords": [
+        "resource-control-store",
+        "resource-control-runtime",
+        "resource-control-worker"
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-store%2Fsrc",
+      "text": "资源治理 resource-control-store packages/resource-control-store/src resource-control-runtime packages/resource-control-runtime/src resource-control-worker packages/resource-control-worker/src"
+    },
+    {
+      "id": "behavior:资源 CLI/Web",
+      "type": "behavior",
+      "title": "资源 CLI/Web",
+      "subtitle": "packages/resource-control-cli/src · packages/resource-control-web/src",
+      "keywords": [
+        "resource-control-cli",
+        "resource-control-web"
+      ],
+      "route": "/source-tree/?path=packages%2Fresource-control-cli%2Fsrc",
+      "text": "资源 CLI/Web resource-control-cli packages/resource-control-cli/src resource-control-web packages/resource-control-web/src"
+    },
+    {
+      "id": "behavior:外部渠道/格式转换",
+      "type": "behavior",
+      "title": "外部渠道/格式转换",
+      "subtitle": "packages/channels/README.md · packages/bridges/src",
+      "keywords": [
+        "通用 channels",
+        "bridges"
+      ],
+      "route": "/source-tree/?path=packages%2Fchannels%2FREADME.md",
+      "text": "外部渠道/格式转换 通用 channels packages/channels/README.md bridges packages/bridges/src"
+    },
+    {
+      "id": "behavior:工程约束",
+      "type": "behavior",
+      "title": "工程约束",
+      "subtitle": "tools/guards",
+      "keywords": [
+        "guards"
+      ],
+      "route": "/source-tree/?path=tools%2Fguards",
+      "text": "工程约束 guards tools/guards"
+    },
+    {
+      "id": "diagram:overview:clients",
+      "type": "diagram",
+      "title": "Web · CLI · TUI 客户端",
+      "subtitle": "Agnes Harness 运行时架构 · 输入、审批交互与结果展示",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "system",
+        "clients",
+        "Web 会话经 @agnes/sdk/browser 建立 WebSocket（agnes-v1）",
+        "管理/插件服务走同源 HTTP BFF（@agnes/web-server）",
+        "CLI/TUI 与 Web 共享同一后端会话"
+      ],
+      "route": "/architecture/?view=overview&node=clients",
+      "text": "Web · CLI · TUI 客户端 输入、审批交互与结果展示 Web 会话经 @agnes/sdk/browser 建立 WebSocket（agnes-v1） 管理/插件服务走同源 HTTP BFF（@agnes/web-server） CLI/TUI 与 Web 共享同一后端会话"
+    },
+    {
+      "id": "diagram:overview:sdk",
+      "type": "diagram",
+      "title": "@agnes/sdk",
+      "subtitle": "Agnes Harness 运行时架构 · 协议、传输、会话句柄与请求日志",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "service",
+        "protocol",
+        "浏览器使用 transport.kind 'ws'；Node 客户端另有本地连接",
+        "createClient 组装 RpcConnection 与自动重连",
+        "会话、提示、事件与审批共用同一条连接"
+      ],
+      "route": "/architecture/?view=overview&node=sdk",
+      "text": "@agnes/sdk 协议、传输、会话句柄与请求日志 浏览器使用 transport.kind 'ws'；Node 客户端另有本地连接 createClient 组装 RpcConnection 与自动重连 会话、提示、事件与审批共用同一条连接"
+    },
+    {
+      "id": "diagram:overview:daemon",
+      "type": "diagram",
+      "title": "Daemon / App Server（agnesd）",
+      "subtitle": "Agnes Harness 运行时架构 · 每 AGH_HOME 单实例：会话目录、控制面与审批路由",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "service",
+        "daemon",
+        "acquireOwnerLock 保证同一 home 只有一个实例",
+        "启动顺序：stores → workers → listener → dispatch → runtime",
+        "createSqliteStorage 打开 sessions.db 与包表"
+      ],
+      "route": "/architecture/?view=overview&node=daemon",
+      "text": "Daemon / App Server（agnesd） 每 AGH_HOME 单实例：会话目录、控制面与审批路由 acquireOwnerLock 保证同一 home 只有一个实例 启动顺序：stores → workers → listener → dispatch → runtime createSqliteStorage 打开 sessions.db 与包表"
+    },
+    {
+      "id": "diagram:overview:worker",
+      "type": "diagram",
+      "title": "@agnes/worker-runtime",
+      "subtitle": "Agnes Harness 运行时架构 · 会话/服务 worker 进程，承载执行环境",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "service",
+        "worker",
+        "经 supervisor socket 回连，hello 携带 workerGeneration",
+        "每代际组装 Host 并 applyRuntimeTarget",
+        "MCP 服务器以 Host ext: 行挂载"
+      ],
+      "route": "/architecture/?view=overview&node=worker",
+      "text": "@agnes/worker-runtime 会话/服务 worker 进程，承载执行环境 经 supervisor socket 回连，hello 携带 workerGeneration 每代际组装 Host 并 applyRuntimeTarget MCP 服务器以 Host ext: 行挂载"
+    },
+    {
+      "id": "diagram:overview:host",
+      "type": "diagram",
+      "title": "Host 运行时装配",
+      "subtitle": "Agnes Harness 运行时架构 · 配置、凭据、平台适配器、插件装配与 Kernel 创建",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "component",
+        "host",
+        "assemble() 分五阶段装配 packages、seams、provider 与 kernel",
+        "RuntimeTargetPublisher 校验并发布插件树",
+        "Agent Loop 由 profile 选择，默认 @agnes/loop-default"
+      ],
+      "route": "/architecture/?view=overview&node=host",
+      "text": "Host 运行时装配 配置、凭据、平台适配器、插件装配与 Kernel 创建 assemble() 分五阶段装配 packages、seams、provider 与 kernel RuntimeTargetPublisher 校验并发布插件树 Agent Loop 由 profile 选择，默认 @agnes/loop-default"
+    },
+    {
+      "id": "diagram:overview:core",
+      "type": "diagram",
+      "title": "Core Kernel",
+      "subtitle": "Agnes Harness 运行时架构 · 模型/工具执行状态机、授权、持久事实与恢复",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "business",
+        "core",
+        "唯一持久执行权威：decision/state 与事件账本",
+        "loopFactory 驱动步进，provider 端口发起模型调用",
+        "工具审批与沙箱经 Host 提供的 seam 落实"
+      ],
+      "route": "/architecture/?view=overview&node=core",
+      "text": "Core Kernel 模型/工具执行状态机、授权、持久事实与恢复 唯一持久执行权威：decision/state 与事件账本 loopFactory 驱动步进，provider 端口发起模型调用 工具审批与沙箱经 Host 提供的 seam 落实"
+    },
+    {
+      "id": "diagram:overview:plugins",
+      "type": "diagram",
+      "title": "@agnes/loop-default 与插件行",
+      "subtitle": "Agnes Harness 运行时架构 · Loop、工具、模型适配器、钩子与面板均为插件",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "component",
+        "plugins",
+        "默认 Agent Loop 本身是插件 @agnes/loop-default",
+        "@agnes/plugin-runtime 导出 defineLoop/defineTool 等作者入口",
+        "普通后端插件为进程内可信代码"
+      ],
+      "route": "/architecture/?view=overview&node=plugins",
+      "text": "@agnes/loop-default 与插件行 Loop、工具、模型适配器、钩子与面板均为插件 默认 Agent Loop 本身是插件 @agnes/loop-default @agnes/plugin-runtime 导出 defineLoop/defineTool 等作者入口 普通后端插件为进程内可信代码"
+    },
+    {
+      "id": "diagram:overview:package-manager",
+      "type": "diagram",
+      "title": "PackageManager / 资源治理",
+      "subtitle": "Agnes Harness 运行时架构 · 校验插件快照、发布代际、治理 MCP 与 Skills 资源",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "component",
+        "packages",
+        "唯一 lockfile 写入者",
+        "代际目录 .runtime-generations 保存不可变代码归档",
+        "新会话绑定新代际，旧会话保留原代码"
+      ],
+      "route": "/architecture/?view=overview&node=package-manager",
+      "text": "PackageManager / 资源治理 校验插件快照、发布代际、治理 MCP 与 Skills 资源 唯一 lockfile 写入者 代际目录 .runtime-generations 保存不可变代码归档 新会话绑定新代际，旧会话保留原代码"
+    },
+    {
+      "id": "diagram:overview:ai",
+      "type": "diagram",
+      "title": "@agnes/ai 与模型适配器",
+      "subtitle": "Agnes Harness 运行时架构 · Provider 协议、流式解析与适配器目录",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "component",
+        "ai",
+        "PiAdapter、Agnes Sys1、OpenAI 音频等适配器",
+        "Host 通过 installModelAdapters 注册适配器",
+        "模型目录由适配器发布，鉴权走凭据 seam"
+      ],
+      "route": "/architecture/?view=overview&node=ai",
+      "text": "@agnes/ai 与模型适配器 Provider 协议、流式解析与适配器目录 PiAdapter、Agnes Sys1、OpenAI 音频等适配器 Host 通过 installModelAdapters 注册适配器 模型目录由适配器发布，鉴权走凭据 seam"
+    },
+    {
+      "id": "diagram:overview:storage",
+      "type": "diagram",
+      "title": "AGH_HOME 存储",
+      "subtitle": "Agnes Harness 运行时架构 · sessions.db、包表、Core 账本与插件代际",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "database",
+        "storage",
+        "SQLite 由 @agnes/host-infrastructure 的 createSqliteStorage 创建",
+        "Core 事件账本记录执行历史",
+        "代际目录位于 profile 下 .runtime-generations"
+      ],
+      "route": "/architecture/?view=overview&node=storage",
+      "text": "AGH_HOME 存储 sessions.db、包表、Core 账本与插件代际 SQLite 由 @agnes/host-infrastructure 的 createSqliteStorage 创建 Core 事件账本记录执行历史 代际目录位于 profile 下 .runtime-generations"
+    },
+    {
+      "id": "diagram:overview:model-api",
+      "type": "diagram",
+      "title": "模型服务 API",
+      "subtitle": "Agnes Harness 运行时架构 · 外部 HTTPS 推理端点",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "external",
+        null,
+        "Agnes/OpenAI 兼容或订阅网关",
+        "由模型适配器按凭据调用"
+      ],
+      "route": "/architecture/?view=overview&node=model-api",
+      "text": "模型服务 API 外部 HTTPS 推理端点 Agnes/OpenAI 兼容或订阅网关 由模型适配器按凭据调用"
+    },
+    {
+      "id": "diagram:overview:mcp",
+      "type": "diagram",
+      "title": "MCP 服务器 / 外部系统",
+      "subtitle": "Agnes Harness 运行时架构 · 工具、资源与提示的外部提供方",
+      "keywords": [
+        "Agnes Harness 运行时架构",
+        "external",
+        null,
+        "stdio / Streamable HTTP / 旧版 SSE 传输",
+        "OAuth 服务器按存储的登录逐请求读取"
+      ],
+      "route": "/architecture/?view=overview&node=mcp",
+      "text": "MCP 服务器 / 外部系统 工具、资源与提示的外部提供方 stdio / Streamable HTTP / 旧版 SSE 传输 OAuth 服务器按存储的登录逐请求读取"
+    },
+    {
+      "id": "diagram:request-flow:client",
+      "type": "diagram",
+      "title": "客户端（Web · CLI）",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 提交提示并处理审批交互",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "actor",
+        "clients"
+      ],
+      "route": "/architecture/?view=request-flow&node=client",
+      "text": "客户端（Web · CLI） 提交提示并处理审批交互"
+    },
+    {
+      "id": "diagram:request-flow:sdk",
+      "type": "diagram",
+      "title": "@agnes/sdk",
+      "subtitle": "一次对话请求：从提示到审批与落账 · session/prompt 客户端",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "service",
+        "protocol"
+      ],
+      "route": "/architecture/?view=request-flow&node=sdk",
+      "text": "@agnes/sdk session/prompt 客户端"
+    },
+    {
+      "id": "diagram:request-flow:daemon",
+      "type": "diagram",
+      "title": "Daemon / App Server",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 会话目录、控制面与审批路由",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "service",
+        "daemon"
+      ],
+      "route": "/architecture/?view=request-flow&node=daemon",
+      "text": "Daemon / App Server 会话目录、控制面与审批路由"
+    },
+    {
+      "id": "diagram:request-flow:worker",
+      "type": "diagram",
+      "title": "Worker / Host",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 执行环境与 Host 装配",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "service",
+        "worker"
+      ],
+      "route": "/architecture/?view=request-flow&node=worker",
+      "text": "Worker / Host 执行环境与 Host 装配"
+    },
+    {
+      "id": "diagram:request-flow:core",
+      "type": "diagram",
+      "title": "Core Kernel",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 执行状态机、授权与账本",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "service",
+        "core"
+      ],
+      "route": "/architecture/?view=request-flow&node=core",
+      "text": "Core Kernel 执行状态机、授权与账本"
+    },
+    {
+      "id": "diagram:request-flow:ai",
+      "type": "diagram",
+      "title": "模型适配器 (@agnes/ai)",
+      "subtitle": "一次对话请求：从提示到审批与落账 · Provider 端口与流式解析",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "service",
+        "ai"
+      ],
+      "route": "/architecture/?view=request-flow&node=ai",
+      "text": "模型适配器 (@agnes/ai) Provider 端口与流式解析"
+    },
+    {
+      "id": "diagram:request-flow:model",
+      "type": "diagram",
+      "title": "模型服务 API",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 外部推理端点",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "external",
+        null
+      ],
+      "route": "/architecture/?view=request-flow&node=model",
+      "text": "模型服务 API 外部推理端点"
+    },
+    {
+      "id": "diagram:request-flow:storage",
+      "type": "diagram",
+      "title": "AGH_HOME 账本",
+      "subtitle": "一次对话请求：从提示到审批与落账 · 事件与状态持久化",
+      "keywords": [
+        "一次对话请求：从提示到审批与落账",
+        "database",
+        "storage"
+      ],
+      "route": "/architecture/?view=request-flow&node=storage",
+      "text": "AGH_HOME 账本 事件与状态持久化"
+    },
+    {
+      "id": "diagram:session-lifecycle:initial",
+      "type": "diagram",
+      "title": "收到 prompt",
+      "subtitle": "会话 turn 生命周期 · initial",
+      "keywords": [
+        "会话 turn 生命周期",
+        "initial",
+        null
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=initial",
+      "text": "收到 prompt"
+    },
+    {
+      "id": "diagram:session-lifecycle:running",
+      "type": "diagram",
+      "title": "running（执行中）",
+      "subtitle": "会话 turn 生命周期 · state",
+      "keywords": [
+        "会话 turn 生命周期",
+        "state",
+        "core",
+        "模型步进与工具调用在本状态推进"
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=running",
+      "text": "running（执行中） 模型步进与工具调用在本状态推进"
+    },
+    {
+      "id": "diagram:session-lifecycle:waiting",
+      "type": "diagram",
+      "title": "waiting（等待审批）",
+      "subtitle": "会话 turn 生命周期 · state",
+      "keywords": [
+        "会话 turn 生命周期",
+        "state",
+        "core",
+        "parked 持久化 decision/state；答案到达后以 approval-resume 继续，不重放调用",
+        "调用仍在等待时，答案与未知结果一并消费"
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=waiting",
+      "text": "waiting（等待审批） parked 持久化 decision/state；答案到达后以 approval-resume 继续，不重放调用 调用仍在等待时，答案与未知结果一并消费"
+    },
+    {
+      "id": "diagram:session-lifecycle:completed",
+      "type": "diagram",
+      "title": "completed（完成）",
+      "subtitle": "会话 turn 生命周期 · state",
+      "keywords": [
+        "会话 turn 生命周期",
+        "state",
+        "core",
+        "同一会话的下一次输入开启新 turn"
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=completed",
+      "text": "completed（完成） 同一会话的下一次输入开启新 turn"
+    },
+    {
+      "id": "diagram:session-lifecycle:cancelled",
+      "type": "diagram",
+      "title": "cancelled（中断）",
+      "subtitle": "会话 turn 生命周期 · state",
+      "keywords": [
+        "会话 turn 生命周期",
+        "state",
+        "core",
+        "停止请求、进程退出与审批过期是不同事件"
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=cancelled",
+      "text": "cancelled（中断） 停止请求、进程退出与审批过期是不同事件"
+    },
+    {
+      "id": "diagram:session-lifecycle:failed",
+      "type": "diagram",
+      "title": "failed（失败）",
+      "subtitle": "会话 turn 生命周期 · state",
+      "keywords": [
+        "会话 turn 生命周期",
+        "state",
+        "core",
+        "未知外部结果需人工对账，不自动重发"
+      ],
+      "route": "/architecture/?view=session-lifecycle&node=failed",
+      "text": "failed（失败） 未知外部结果需人工对账，不自动重发"
+    },
+    {
+      "id": "diagram:runtime-placement:client",
+      "type": "diagram",
+      "title": "浏览器 / 终端",
+      "subtitle": "本地部署与运行位置 · Web 工作台与 CLI/TUI",
+      "keywords": [
+        "本地部署与运行位置",
+        "device",
+        "clients",
+        "浏览器加载同源 Web 工作台",
+        "CLI/TUI 经 @agnes/sdk 连接 daemon"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=client",
+      "text": "浏览器 / 终端 Web 工作台与 CLI/TUI 浏览器加载同源 Web 工作台 CLI/TUI 经 @agnes/sdk 连接 daemon"
+    },
+    {
+      "id": "diagram:runtime-placement:web-server",
+      "type": "diagram",
+      "title": "Local Web server",
+      "subtitle": "本地部署与运行位置 · 静态资源与同源 HTTP",
+      "keywords": [
+        "本地部署与运行位置",
+        "container",
+        "web",
+        "管理请求经 Node SDK 转 daemon"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=web-server",
+      "text": "Local Web server 静态资源与同源 HTTP 管理请求经 Node SDK 转 daemon"
+    },
+    {
+      "id": "diagram:runtime-placement:daemon",
+      "type": "diagram",
+      "title": "agnesd（每 home 单实例）",
+      "subtitle": "本地部署与运行位置 · 控制面与会话目录",
+      "keywords": [
+        "本地部署与运行位置",
+        "container",
+        "daemon",
+        "owner lock 保证单实例",
+        "打开 sessions.db 与包表"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=daemon",
+      "text": "agnesd（每 home 单实例） 控制面与会话目录 owner lock 保证单实例 打开 sessions.db 与包表"
+    },
+    {
+      "id": "diagram:runtime-placement:workers",
+      "type": "diagram",
+      "title": "Worker 进程池",
+      "subtitle": "本地部署与运行位置 · 每代际 Host 与插件的执行容器",
+      "keywords": [
+        "本地部署与运行位置",
+        "container",
+        "worker",
+        "私有套接字回连 daemon",
+        "会话与资源服务 worker 分型"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=workers",
+      "text": "Worker 进程池 每代际 Host 与插件的执行容器 私有套接字回连 daemon 会话与资源服务 worker 分型"
+    },
+    {
+      "id": "diagram:runtime-placement:home",
+      "type": "diagram",
+      "title": "AGH_HOME 数据",
+      "subtitle": "本地部署与运行位置 · 会话事实、插件代际与资源状态",
+      "keywords": [
+        "本地部署与运行位置",
+        "database",
+        "storage",
+        "sessions.db 与 tables/",
+        "profiles/ 下 .runtime-generations",
+        "Skills 与资源治理状态"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=home",
+      "text": "AGH_HOME 数据 会话事实、插件代际与资源状态 sessions.db 与 tables/ profiles/ 下 .runtime-generations Skills 与资源治理状态"
+    },
+    {
+      "id": "diagram:runtime-placement:model",
+      "type": "diagram",
+      "title": "模型服务 API",
+      "subtitle": "本地部署与运行位置 · HTTPS 出站推理端点",
+      "keywords": [
+        "本地部署与运行位置",
+        "external",
+        null,
+        "Agnes/OpenAI 兼容或订阅网关"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=model",
+      "text": "模型服务 API HTTPS 出站推理端点 Agnes/OpenAI 兼容或订阅网关"
+    },
+    {
+      "id": "diagram:runtime-placement:mcp",
+      "type": "diagram",
+      "title": "MCP 服务器",
+      "subtitle": "本地部署与运行位置 · 外部工具与资源提供方",
+      "keywords": [
+        "本地部署与运行位置",
+        "external",
+        null,
+        "stdio 子进程 / Streamable HTTP / 旧版 SSE"
+      ],
+      "route": "/architecture/?view=runtime-placement&node=mcp",
+      "text": "MCP 服务器 外部工具与资源提供方 stdio 子进程 / Streamable HTTP / 旧版 SSE"
+    }
+  ]
+}

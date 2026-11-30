@@ -1,0 +1,1106 @@
+{
+  "modules": [
+    {
+      "id": "execution-loop",
+      "title": "执行循环与恢复",
+      "monogram": "CORE",
+      "eyebrow": "CORE / LOOP",
+      "layerId": "core",
+      "summary": "Core 把模型提议、工具结果与账本事实串成可恢复的执行状态机；Loop 决定下一步，但不拥有授权与持久状态。",
+      "keywords": [
+        "Core",
+        "执行循环",
+        "状态机",
+        "恢复",
+        "账本",
+        "loop-default"
+      ],
+      "responsibilities": [
+        "推进模型与工具交替的下一步，消费模型文本与工具结果",
+        "记录执行事实，维护 running / waiting / completed / cancelled / failed 等状态",
+        "在审批、取消、失败与未知结果下挂起、恢复或拒绝继续",
+        "通过公开端口调用 Host 提供的模型、工具、审批与沙箱接缝"
+      ],
+      "stateOwnership": "Core 持有执行状态机、事件事实与必需能力接缝；Host 提供装配与平台适配；客户端只读取事件投影。",
+      "lifecycle": [
+        "收到 prompt 后创建或恢复 turn，生成下一步请求",
+        "模型或工具返回后结算结果并写入账本",
+        "需要人工决策时挂起；答案到达后按 approval-resume 续接",
+        "取消、失败或崩溃后以账本事实恢复，未知结果进入人工核对"
+      ],
+      "dependencies": [
+        "Host：模型、工具、审批、沙箱接缝",
+        "AI：provider 协议与流解析",
+        "Base / Code：标准工具与工作流",
+        "core-ledger：事件事实与投影"
+      ],
+      "invariants": [
+        "模型文本不决定工具授权、执行或持久状态",
+        "模型可见的事实必须落账",
+        "崩溃只能落在提交两侧，恢复以账本为准",
+        "缺少必需接缝时 fail-closed，而不是静默跳过"
+      ],
+      "pitfalls": [
+        "把 Loop 当作权限中心",
+        "假设 worker 内状态可以跨进程共享",
+        "在工具代码抛错时直接认定 effect 未发生"
+      ],
+      "tests": [
+        "packages/core/test",
+        "packages/core-ledger/test",
+        "packages/loop-default/src"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "failure-recovery"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 22,
+          "lineEnd": 37,
+          "note": "运行时请求路径",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/core/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/core-common/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/core-ledger/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/core-effects/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/loop-default/src/index.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 105
+        },
+        {
+          "path": "docs/develop/state-ownership.md",
+          "lineStart": 210,
+          "lineEnd": 217,
+          "note": "账本不变量",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 257,
+          "symbolFound": true
+        }
+      ]
+    },
+    {
+      "id": "daemon-sessions",
+      "title": "daemon、worker 与会话控制面",
+      "monogram": "DAE",
+      "eyebrow": "DAEMON / SESSION",
+      "layerId": "daemon",
+      "summary": "daemon 是每个 AGH_HOME 的唯一实例与控制面，负责会话目录、worker 池、审批路由与 App Server；worker 承载实际执行环境。",
+      "keywords": [
+        "daemon",
+        "worker",
+        "会话",
+        "控制面",
+        "App Server",
+        "AGH_HOME"
+      ],
+      "responsibilities": [
+        "管理共享实例、会话目录、控制面与审批路由",
+        "按 worker 池隔离执行环境，维护健康与生命周期",
+        "装配本地 RPC、HTTP 表面与 App Server 传输桥",
+        "通过反向关闭列表停止接单、排空、强制超时并释放资源"
+      ],
+      "stateOwnership": "daemon / worker 持有实例与会话目录、控制面与审批路由；Host 在 worker 内装配；Core 持有执行事实。",
+      "lifecycle": [
+        "启动：home 锁 → stores / snapshots → worker pool → 私有 listener → 适配器 → 客户端重建 → 发现",
+        "运行：路由 prompt、事件、审批与取消",
+        "关闭：停止接单与计时器 → 宽限排空 → 强制超时 → 释放资源"
+      ],
+      "dependencies": [
+        "Host：worker 内运行时装配",
+        "SDK：本地连接与协议",
+        "daemon-rpc：本地 RPC 方法",
+        "worker-runtime：执行进程"
+      ],
+      "invariants": [
+        "同一 AGH_HOME 只允许一个 daemon 实例",
+        "启动中止与正常关闭使用同一反向列表",
+        "bootstrap-only 端口在初始化前和关闭后拒绝调用"
+      ],
+      "pitfalls": [
+        "把 daemon 当作无状态转发器",
+        "在关闭时跳过宽限排空",
+        "让多个实例共享同一 home"
+      ],
+      "tests": [
+        "packages/daemon/test",
+        "packages/daemon-rpc/test",
+        "packages/worker-runtime/test"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "failure-recovery"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 49,
+          "lineEnd": 56,
+          "note": "状态归属分层",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/daemon/src/supervisor",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/daemon-foundation/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/daemon-rpc/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/worker-runtime/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/reference/app-server.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 95
+        }
+      ]
+    },
+    {
+      "id": "host-assembly",
+      "title": "Host 装配与接缝",
+      "monogram": "HOST",
+      "eyebrow": "HOST / ASSEMBLY",
+      "layerId": "host",
+      "summary": "Host 按 profile 装配运行时：模型、工具、审批、沙箱、存储与插件；缺少必需接缝时拒绝启动，而不是降级。",
+      "keywords": [
+        "Host",
+        "装配",
+        "provider",
+        "seam",
+        "profile",
+        "Kernel"
+      ],
+      "responsibilities": [
+        "组装 profile、凭据、平台适配器、插件与 Kernel",
+        "注册并选择 provider kinds 与 service bindings",
+        "提供受控工具执行、沙箱、工作区策略与资源快照",
+        "在 worker 进程内创建 Host / Cordis Context"
+      ],
+      "stateOwnership": "Host 持有 profile 装配、凭据与平台适配；Core 持有执行状态；客户端不直接获得管理对象。",
+      "lifecycle": [
+        "读取 profile 与配置，解析 provider / service 选择",
+        "装配必需接缝，缺失则返回 E_SEAM_MISSING",
+        "为 session 创建 Kernel 并绑定工作区",
+        "资源变化时增量 reconcile；失败补偿或要求重建"
+      ],
+      "dependencies": [
+        "extension-api：provider kind 与服务契约",
+        "host-common / host-infrastructure / host-providers",
+        "package-manager：资源快照",
+        "sandbox-remote / system-node：平台能力"
+      ],
+      "invariants": [
+        "普通扩展不能通过注册工具替换必需接缝",
+        "插件代码默认与 Host 同进程；审批与沙箱不隔离任意插件代码",
+        "缺失接缝必须显式拒绝"
+      ],
+      "pitfalls": [
+        "把插件信任等同于工具审批或沙箱隔离",
+        "假设前端插件能获得 Node 管理能力",
+        "在装配失败时静默回退到默认 provider"
+      ],
+      "tests": [
+        "packages/host/test",
+        "packages/host/test/service-bindings.test.ts",
+        "packages/host/test/assemble"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "plugin-hot-update"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 66,
+          "lineEnd": 66,
+          "note": "接缝与人工决策",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/host/src/runtime/assemble/assemble.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 373
+        },
+        {
+          "path": "packages/host-common/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/host-infrastructure/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/host-providers/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/sandbox-remote/src",
+          "exists": true,
+          "kind": "dir"
+        }
+      ]
+    },
+    {
+      "id": "tool-system",
+      "title": "工具系统与受控执行",
+      "monogram": "TOOL",
+      "eyebrow": "BASE / TOOL",
+      "layerId": "ai-base-code",
+      "summary": "工具系统把模型提议转成受控执行：注册、参数校验、审批、沙箱、结果结算与拒绝证明分离在不同接缝。",
+      "keywords": [
+        "工具",
+        "Base",
+        "审批",
+        "沙箱",
+        "preflight",
+        "RejectedBeforeEffectError"
+      ],
+      "responsibilities": [
+        "Base 提供标准工具与扩展入口",
+        "Core 控制工具执行、审批与结果结算",
+        "Host 提供工具 dispatch、沙箱与工作区策略",
+        "区分 preflight 证明的拒绝与工具代码抛错"
+      ],
+      "stateOwnership": "工具的持久结果与 effect 标签由 Core 账本结算；审批权威在 decision/state；Host 只提供执行接缝。",
+      "lifecycle": [
+        "模型提议工具 → 参数校验 → 需要时进入审批",
+        "通过后在内核控制下执行，记录结果与 effect",
+        "in-flight 前的拒绝可由 Host preflight 或 memory 审批回调证明",
+        "未知结果保留 unknown settlement，等待人工核对"
+      ],
+      "dependencies": [
+        "extension-api：工具 provider 契约",
+        "base：标准工具",
+        "core：受控执行",
+        "host-common：工作区策略"
+      ],
+      "invariants": [
+        "INVALID_PARAMS 声明不自动获得拒绝权限",
+        "工具代码抛错不等于 effect 未发生",
+        "普通扩展不能替换审批或沙箱接缝"
+      ],
+      "pitfalls": [
+        "把工具错误当作可安全重放",
+        "绕过 preflight 直接结算失败",
+        "在审批前执行 outward 副作用"
+      ],
+      "tests": [
+        "packages/base/test",
+        "packages/core/test",
+        "packages/host/test"
+      ],
+      "relatedFlows": [
+        "approval-decision",
+        "request-roundtrip"
+      ],
+      "sources": [
+        {
+          "path": "packages/base/extensions",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/core/src/step/tools.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 2
+        },
+        {
+          "path": "packages/extension-api/src/provider-kind.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 177
+        },
+        {
+          "path": "packages/host-common/src/workspace-policy.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 490
+        },
+        {
+          "path": "docs/guide/security.zh-CN.md",
+          "lineStart": 112,
+          "lineEnd": 131,
+          "note": "审批与受保护路径",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 272,
+          "symbolFound": true
+        }
+      ]
+    },
+    {
+      "id": "plugin-runtime",
+      "title": "插件运行时与包治理",
+      "monogram": "PLUG",
+      "eyebrow": "CORDIS / PLUGIN",
+      "layerId": "plugin-runtime",
+      "summary": "Cordis 提供插件生命周期；PackageManager 负责已验证快照与 generation；前端模块是独立运行时表面，不与后端 Context 共享内存。",
+      "keywords": [
+        "Cordis",
+        "plugin-runtime",
+        "package-manager",
+        "generation",
+        "client modules",
+        "package-isolation"
+      ],
+      "responsibilities": [
+        "加载、卸载与增量 reconcile 后端插件行",
+        "生成并验证包快照与 generation",
+        "为浏览器模块提供独立运行时与受限 relay",
+        "在资源变化时保持已绑定会话与客户端模块匹配"
+      ],
+      "stateOwnership": "PackageManager 持有包治理与快照；Host 持有装配状态；浏览器模块绑定行身份，不获得 Host 管理对象。",
+      "lifecycle": [
+        "发布代码 → 创建 generation → runtime target 组合行、资源与客户端行",
+        "Host 在约束事务内 reconcile 依赖与实际状态",
+        "失败补偿；Base 变更需要重启",
+        "保留会话继续使用原代码"
+      ],
+      "dependencies": [
+        "cordis / cordis-loader：生命周期",
+        "package-manager：快照与治理",
+        "plugin-streams：流传输",
+        "web-client / web-slots：浏览器表面"
+      ],
+      "invariants": [
+        "浏览器与后端 Context 不共享内存",
+        "普通 ctx.provide 不是跨进程代理",
+        "发布前验证快照与目标占用"
+      ],
+      "pitfalls": [
+        "把前端插件当作后端插件",
+        "假设热更新覆盖外部业务副作用",
+        "忽略保留会话的代码版本"
+      ],
+      "tests": [
+        "packages/plugin-runtime/test",
+        "packages/package-manager/test",
+        "packages/daemon-rpc/test/streams/gateway.test.ts"
+      ],
+      "relatedFlows": [
+        "plugin-hot-update"
+      ],
+      "sources": [
+        {
+          "path": "packages/cordis/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/plugin-runtime/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/plugin-streams/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/package-manager/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/package-isolation/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/develop/architecture-plugins.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 264
+        }
+      ]
+    },
+    {
+      "id": "permissions-approvals",
+      "title": "权限、审批与安全边界",
+      "monogram": "ACL",
+      "eyebrow": "DECISION / SECURITY",
+      "layerId": "core",
+      "summary": "人工决策的唯一持久权威是 decision/state：approval seam 只送达问题，答案、消费与未知结果对账都围绕这条寄存器。",
+      "keywords": [
+        "decision/state",
+        "approval",
+        "approval-resume",
+        "TOOL_NOT_STARTED",
+        "sandbox",
+        "POLICY_HARD_BLOCKED"
+      ],
+      "responsibilities": [
+        "把工具权限、未知结果对账、记忆审核、预算与操作审核绑定到不可变 subject",
+        "记录答案与消费，区分 open question 与已消费答案",
+        "支持 approval-resume 续接，并把未开始调用关闭为 TOOL_NOT_STARTED",
+        "执行硬封锁、outward 检查点与受保护路径策略"
+      ],
+      "stateOwnership": "decision/state 持有人工答案；Core 拥有结算与账本；Host 提供审批 seam；客户端只呈现与回答。",
+      "lifecycle": [
+        "扩展提交一次性候选 → decision/state 登记问题",
+        "客户端收到审批请求；答案到达时若调用仍在等待，则随未知结果消费",
+        "若 turn 已挂起，答案以 approval-resume 重开且不重放调用",
+        "未开始的调用关闭为 TOOL_NOT_STARTED；未知结果进入人工核对"
+      ],
+      "dependencies": [
+        "Host approval seam",
+        "Core decision delivery",
+        "workspace policy / sandbox",
+        "web-admin / web-conversation 审批 UI"
+      ],
+      "invariants": [
+        "审批 seam 不持有答案",
+        "迟到答案不能重放已发生的 effect",
+        "错误码不是 effect 未发生的证明",
+        "受保护路径只能逐次批准"
+      ],
+      "pitfalls": [
+        "在客户端缓存审批权威",
+        "把 auto-review 当作关闭审批",
+        "用工具错误码替代人工对账"
+      ],
+      "tests": [
+        "packages/core/test",
+        "packages/core-ledger/test",
+        "packages/host/test"
+      ],
+      "relatedFlows": [
+        "approval-decision"
+      ],
+      "sources": [
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 66,
+          "lineEnd": 66,
+          "note": "接缝与人工决策",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/guide/security.zh-CN.md",
+          "lineStart": 17,
+          "lineEnd": 39,
+          "note": "三类信任与审批模式",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 272,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/guide/security.zh-CN.md",
+          "lineStart": 112,
+          "lineEnd": 131,
+          "note": "审批与受保护路径",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 272,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/develop/state-ownership.md",
+          "lineStart": 55,
+          "lineEnd": 55,
+          "note": "A3 决策寄存器",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 257,
+          "symbolFound": true
+        },
+        {
+          "path": "packages/core/src/step/decision-delivery.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 167
+        },
+        {
+          "path": "packages/host-common/src/workspace-policy.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 490
+        }
+      ]
+    },
+    {
+      "id": "protocol-sdk",
+      "title": "协议、SDK 与 App Server",
+      "monogram": "PROTO",
+      "eyebrow": "PROTOCOL / SDK",
+      "layerId": "protocol",
+      "summary": "协议层用 schema 与方法表定义会话、事件、审批与请求日志；SDK 提供传输、游标与会话句柄；App Server 公开受控的 JSON Schema 契约。",
+      "keywords": [
+        "protocol",
+        "SDK",
+        "App Server",
+        "agnes-v1",
+        "transport",
+        "request journal"
+      ],
+      "responsibilities": [
+        "维护协议 schema、方法表与运行时校验",
+        "SDK 管理传输、会话句柄、游标与请求日志",
+        "浏览器 SDK 只暴露受限能力",
+        "App Server 发布生成式 JSON Schema 与方法级 TypeScript 类型"
+      ],
+      "stateOwnership": "SDK 持有协议、传输与游标；daemon 持有共享会话与控制面；客户端只读投影。",
+      "lifecycle": [
+        "客户端创建 transport（ws / local）与 session handle",
+        "提交 prompt、审批、取消，订阅事件与游标",
+        "断线重连与请求日志恢复",
+        "App Server 通过 stdio / ACP 或 HTTP 管理路径桥接同一 RPC"
+      ],
+      "dependencies": [
+        "protocol / protocol-validation",
+        "daemon-rpc",
+        "sdk",
+        "App Server"
+      ],
+      "invariants": [
+        "local 连接不豁免回环、Origin 或权限检查",
+        "管理 HTTP 路径复用同一 RPC 方法",
+        "错误保留数字码与安全消息键"
+      ],
+      "pitfalls": [
+        "绕过协议校验直接调用内部方法",
+        "把浏览器 SDK 当成 Node 管理客户端",
+        "假设 HTTP 与 WebSocket 共享状态"
+      ],
+      "tests": [
+        "packages/protocol/test",
+        "packages/sdk/test",
+        "packages/daemon-rpc/test"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "web-dual-transport"
+      ],
+      "sources": [
+        {
+          "path": "packages/protocol/schema",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/protocol/src/methods.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 617
+        },
+        {
+          "path": "packages/protocol-validation/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/sdk/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/sdk/src/index.browser.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 141
+        },
+        {
+          "path": "docs/reference/app-server.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 95
+        }
+      ]
+    },
+    {
+      "id": "web-frontend",
+      "title": "Web 工作台与前端扩展",
+      "monogram": "WEB",
+      "eyebrow": "WEB / UI",
+      "layerId": "web-ui",
+      "summary": "Web 工作台由页面模块、UI 组件层与插件槽组成；会话走 WebSocket，管理 / 插件服务走同源 HTTP BFF，浏览器插件能力受 row 与 allow-list 约束。",
+      "keywords": [
+        "web",
+        "web-ui",
+        "antd",
+        "插件槽",
+        "BFF",
+        "主题",
+        "skins"
+      ],
+      "responsibilities": [
+        "web 负责页面装配、连接选择与会话控制器",
+        "web-ui 是唯一允许导入 antd / @ant-design 的层",
+        "web-client / web-slots 提供前端插件与槽位",
+        "web-foundation 提供主题、皮肤与语言基础"
+      ],
+      "stateOwnership": "客户端只呈现服务端事实；插件服务受当前 session、row 身份与 allow-list 约束；浏览器不获得 Node 管理对象。",
+      "lifecycle": [
+        "页面读取 agnes-config，建立 ws 会话客户端",
+        "管理 / 插件请求经 BFF → Node SDK → daemon",
+        "插件模块加载、卸载并清理 fiber",
+        "主题、皮肤与语言在 foundation 层切换"
+      ],
+      "dependencies": [
+        "sdk/browser",
+        "web-server",
+        "web-ui",
+        "web-client / web-slots",
+        "protocol"
+      ],
+      "invariants": [
+        "前端与后端 Context 不共享内存",
+        "直接浏览器会话连接不授予管理能力",
+        "外部 UI 库只在 web-ui 中使用"
+      ],
+      "pitfalls": [
+        "在业务包直接 import antd",
+        "把 BFF 当作绕过权限的通道",
+        "让浏览器插件持有 Host 对象"
+      ],
+      "tests": [
+        "packages/web/test",
+        "packages/web-client/test",
+        "packages/web-ui/test"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "web-dual-transport"
+      ],
+      "sources": [
+        {
+          "path": "packages/web/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/web-ui/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/web-client/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/web-slots/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/web-foundation/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/develop/frontend.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 119
+        },
+        {
+          "path": "packages/web/public/styles/01-tokens.css",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 642
+        }
+      ]
+    },
+    {
+      "id": "memory-ledger",
+      "title": "账本、记忆与历史",
+      "monogram": "LEDG",
+      "eyebrow": "LEDGER / MEMORY",
+      "layerId": "core",
+      "summary": "账本保存模型可见的执行事实与结算，记忆文件保存学到的偏好；历史索引只是可丢弃投影。",
+      "keywords": [
+        "core-ledger",
+        "memory-file",
+        "history-index",
+        "账本",
+        "投影",
+        "记忆"
+      ],
+      "responsibilities": [
+        "记录事件事实、工具结算与 effect 标签",
+        "为 UI 提供 turn 与轨迹投影",
+        "memory-file 提供文件记忆 provider",
+        "history-index 维护可重建的历史索引"
+      ],
+      "stateOwnership": "Core 账本是事实权威；投影可丢弃重建；memory-file 是官方文件 provider，SPI 在 extension-api。",
+      "lifecycle": [
+        "写入前获得写准入；CAS 或提交后失败保留 unknown",
+        "投影从账本重建",
+        "记忆审核候选经 decision/state 批准",
+        "会话恢复读取账本与索引"
+      ],
+      "dependencies": [
+        "core-ledger",
+        "memory-file",
+        "history-index",
+        "extension-api memory SPI",
+        "base memory Skill"
+      ],
+      "invariants": [
+        "模型可见即落账",
+        "投影不是权威",
+        "写准入后失败不能假装成功"
+      ],
+      "pitfalls": [
+        "把历史索引当事实源",
+        "在模型可见前写入未验证事实",
+        "忽略记忆审核的绑定 subject"
+      ],
+      "tests": [
+        "packages/core-ledger/test",
+        "packages/memory-file/test",
+        "packages/history-index/test"
+      ],
+      "relatedFlows": [
+        "request-roundtrip",
+        "approval-decision"
+      ],
+      "sources": [
+        {
+          "path": "packages/core-ledger/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/memory-file/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/history-index/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/develop/state-ownership.md",
+          "lineStart": 210,
+          "lineEnd": 217,
+          "note": "账本不变量",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 257,
+          "symbolFound": true
+        },
+        {
+          "path": "docs/guide/memory.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 78
+        }
+      ]
+    },
+    {
+      "id": "ai-models",
+      "title": "模型接入与适配",
+      "monogram": "AI",
+      "eyebrow": "AI / PROVIDER",
+      "layerId": "ai-base-code",
+      "summary": "AI 包定义 provider 协议与流解析，model-adapters 提供具体适配；模型只提议，不拥有工具授权或持久状态。",
+      "keywords": [
+        "ai",
+        "model-adapters",
+        "provider",
+        "流解析",
+        "模型调用"
+      ],
+      "responsibilities": [
+        "定义模型请求、响应与流解析",
+        "提供 provider 适配器与能力选择",
+        "处理模型调用失败、超时与部分返回",
+        "把模型输出交给 Core 作为提议"
+      ],
+      "stateOwnership": "模型调用结果由 Core 结算；provider 选择由 Host 装配；模型文本不是授权。",
+      "lifecycle": [
+        "Host 按 profile 选择 provider",
+        "Core 发起模型调用并消费流",
+        "工具提议进入审批或执行",
+        "失败、超时保留不确定语义"
+      ],
+      "dependencies": [
+        "ai",
+        "model-adapters",
+        "host-providers",
+        "extension-api provider kind"
+      ],
+      "invariants": [
+        "模型文本不决定工具执行",
+        "provider 缺失时拒绝而非静默降级",
+        "部分持久化或不完整返回保留 unknown"
+      ],
+      "pitfalls": [
+        "把模型输出直接当工具参数执行",
+        "在适配器层做权限判断",
+        "把超时当作安全失败"
+      ],
+      "tests": [
+        "packages/ai/test",
+        "packages/model-adapters/test",
+        "packages/host/test"
+      ],
+      "relatedFlows": [
+        "request-roundtrip"
+      ],
+      "sources": [
+        {
+          "path": "packages/ai/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/model-adapters/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/host-providers/src/assemble/model-adapters.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 317
+        },
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 22,
+          "lineEnd": 37,
+          "note": "运行时请求路径",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        }
+      ]
+    },
+    {
+      "id": "mcp-skills",
+      "title": "MCP、Skills 与资源治理",
+      "monogram": "MCP",
+      "eyebrow": "MCP / SKILLS",
+      "layerId": "resource-governance",
+      "summary": "MCP 控制面保存定义、信任与启用；Skills 结合磁盘 / 包资源治理与运行时 Cordis 贡献；两者生命周期不同。",
+      "keywords": [
+        "MCP",
+        "Skills",
+        "resource-control",
+        "OAuth",
+        "资源快照"
+      ],
+      "responsibilities": [
+        "MCP 控制面管理定义、信任、启用与 OAuth 登录",
+        "会话 worker 为每个可用 server 挂载 Host ext 行",
+        "Skills 扫描与删除命令由共享 worker 处理",
+        "资源快照驱动增量刷新"
+      ],
+      "stateOwnership": "控制面持有定义与信任；资源治理持有快照；Host 持有运行时行；会话工作区决定可见的磁盘 Skills。",
+      "lifecycle": [
+        "安装或启用 server → 资源快照 → worker 挂载 ext 行",
+        "启动与 turn 边界重载走同一 apply 路径",
+        "OAuth 请求读取已存登录",
+        "Skill 资源变化后 Host Skills 行增量刷新"
+      ],
+      "dependencies": [
+        "base/src/mcp",
+        "base/src/memory",
+        "resource-control-*",
+        "package-manager"
+      ],
+      "invariants": [
+        "MCP server 行与 Skill 生命周期不同，不能假设一一对应",
+        "浏览器插件不直接获得 server 凭据",
+        "并发与失败路径必须可恢复"
+      ],
+      "pitfalls": [
+        "把 MCP server 当成普通工具",
+        "假设每个 Skill 源都有独立 Host 行",
+        "在 turn 中途随意重载 server"
+      ],
+      "tests": [
+        "packages/base/test/mcp/transport-health.test.ts",
+        "packages/resource-control-runtime/test",
+        "packages/host/test"
+      ],
+      "relatedFlows": [
+        "plugin-hot-update",
+        "request-roundtrip"
+      ],
+      "sources": [
+        {
+          "path": "packages/base/src/mcp",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/base/src/memory",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/resource-control-runtime/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/resource-control-store/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/guide/mcp.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 256
+        },
+        {
+          "path": "docs/develop/architecture.zh-CN.md",
+          "lineStart": 49,
+          "lineEnd": 56,
+          "note": "状态归属",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 107,
+          "symbolFound": true
+        }
+      ]
+    },
+    {
+      "id": "runtime-release",
+      "title": "运行时快照与发布",
+      "monogram": "REL",
+      "eyebrow": "RUNTIME / RELEASE",
+      "layerId": "supporting",
+      "summary": "发布把已验证快照组合成 runtime target 与 generation；热更新在约束事务内 reconcile，失败补偿或要求重建。",
+      "keywords": [
+        "distribution",
+        "package-manager",
+        "generation",
+        "runtime target",
+        "热更新",
+        "回滚"
+      ],
+      "responsibilities": [
+        "发布包快照与 release policy",
+        "组合普通行、资源行与客户端行",
+        "为 session 绑定 generation，保留会话代码",
+        "在失败时补偿、隔离或要求重启"
+      ],
+      "stateOwnership": "PackageManager 持有快照与治理；Host 持有运行时实际状态；daemon 持有实例生命周期。",
+      "lifecycle": [
+        "发布代码 → 生成快照与 generation",
+        "runtime target 组合并绑定新 session",
+        "Host reconcile 依赖与实际状态",
+        "失败补偿；Base 变更重启；保留会话保持匹配客户端模块"
+      ],
+      "dependencies": [
+        "distribution",
+        "package-manager",
+        "package-isolation",
+        "system-node",
+        "daemon supervisor"
+      ],
+      "invariants": [
+        "发布验证在前后都进行",
+        "失败不能静默切换到未验证状态",
+        "保留会话不能被新代码静默替换"
+      ],
+      "pitfalls": [
+        "把 deployment ready 当作运行时已生效",
+        "热更新覆盖外部业务副作用",
+        "忽略客户端模块与后端 generation 的匹配"
+      ],
+      "tests": [
+        "packages/package-manager/test",
+        "packages/daemon/test",
+        "packages/host/test/assemble"
+      ],
+      "relatedFlows": [
+        "plugin-hot-update",
+        "failure-recovery"
+      ],
+      "sources": [
+        {
+          "path": "packages/distribution/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/package-manager/src/release-policy.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 128
+        },
+        {
+          "path": "packages/package-isolation/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "packages/system-node/src",
+          "exists": true,
+          "kind": "dir"
+        },
+        {
+          "path": "docs/develop/architecture.md",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 122
+        },
+        {
+          "path": "packages/daemon/src/supervisor/assembly-lifetime.ts",
+          "exists": true,
+          "kind": "file",
+          "lineCount": 146
+        }
+      ]
+    }
+  ]
+}

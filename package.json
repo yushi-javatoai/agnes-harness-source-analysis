@@ -1,0 +1,51 @@
+{
+  "name": "agh-architecture-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "homepage": "https://agh-architecture-7anq5v82xzf.qoder.zone/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yushi-javatoai/agh-architecture-site.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yushi-javatoai/agh-architecture-site/issues"
+  },
+  "engines": {
+    "node": ">=24.10"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,magenta \"vite --host 127.0.0.1\" \"tsx watch server/index.ts\"",
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:api": "tsx watch server/index.ts",
+    "data:build": "node scripts/extract.mjs",
+    "data:check": "node scripts/check.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node scripts/check.mjs --prebuild && tsc --noEmit -p tsconfig.json && vite build && node scripts/check.mjs --dist",
+    "preview": "vite preview --host 127.0.0.1",
+    "audit:ui": "node scripts/visual-audit.mjs"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "@ant-design/x": "2.9.0",
+    "@xyflow/react": "13.0.3",
+    "antd": "6.6.5",
+    "fastify": "5.12.8",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.7",
+    "recharts": "3.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "5.2.0",
+    "concurrently": "10.0.7",
+    "playwright-core": "1.65.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

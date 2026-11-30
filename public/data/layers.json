@@ -1,0 +1,1337 @@
+{
+  "layers": [
+    {
+      "id": "clients",
+      "name": "客户端",
+      "description": "用户输入、审批交互、会话提交与结果呈现。CLI、TUI、Web 与 SDK 共享同一后端会话。",
+      "color": "#4F5BD5",
+      "packages": [
+        {
+          "dir": "cli",
+          "name": "@agnes/cli",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "cli-tui",
+          "name": "@agnes/cli-tui",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web",
+          "name": "@agnes/web",
+          "description": "",
+          "exports": [
+            "./server",
+            "./dev",
+            "./presentation-renderers"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "sdk",
+          "name": "@agnes/sdk",
+          "description": "",
+          "exports": [
+            ".",
+            "./browser",
+            "./surface",
+            "./composer-selection",
+            "./owned-store",
+            "./managed-service",
+            "./streams"
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "daemon",
+      "name": "daemon / worker",
+      "description": "每个 AGH_HOME 的唯一实例与控制面：会话目录、worker 池、审批路由与执行环境。",
+      "color": "#2C7F8C",
+      "packages": [
+        {
+          "dir": "daemon",
+          "name": "@agnes/daemon",
+          "description": "",
+          "exports": [
+            ".",
+            "./local",
+            "./packages",
+            "./worker"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "daemon-admin",
+          "name": "@agnes/daemon-admin",
+          "description": "",
+          "exports": [
+            ".",
+            "./index",
+            "./package-actual-identity",
+            "./package-readiness",
+            "./packages/admin-surface",
+            "./packages/client-modules",
+            "./packages/default-helper-state",
+            "./packages/default-helpers",
+            "./packages/handler",
+            "./packages/index",
+            "./packages/local-examples",
+            "./packages/community-discovery",
+            "./packages/operations",
+            "./packages/permissions",
+            "./packages/plugin-source",
+            "./packages/project",
+            "./packages/runtime-references",
+            "./packages/skill-import",
+            "./plugin-tree-surface",
+            "./resources/adapters",
+            "./resources/admin-surface",
+            "./resources/index",
+            "./app-server",
+            "./packages/authoring-tests",
+            "./runtime-doctor",
+            "./webhooks",
+            "./packages/agent-launches"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "daemon-foundation",
+          "name": "@agnes/daemon-foundation",
+          "description": "",
+          "exports": [
+            ".",
+            "./desktop",
+            "./composite-desired",
+            "./index",
+            "./jobs/repo",
+            "./jobs/schedule",
+            "./jobs/scheduler",
+            "./jobs/service",
+            "./lease/lease",
+            "./lease/reclaim",
+            "./local/attached",
+            "./local/bundled-app",
+            "./local/endpoint",
+            "./local/meta",
+            "./local/notice",
+            "./local/ports",
+            "./local/preview",
+            "./local/tail",
+            "./registry",
+            "./rpc",
+            "./storage/claims-table",
+            "./storage/command-journal",
+            "./storage/composite-target-store",
+            "./storage/lister",
+            "./storage/sidebar-sessions",
+            "./storage/sidebar-memory",
+            "./storage/session-ownership",
+            "./storage/session-preferences",
+            "./storage/source-auth-rotation",
+            "./storage/table",
+            "./storage/workspaces",
+            "./workspace-binding",
+            "./jobs/bound-wakes",
+            "./storage/managed-chat-authority"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "daemon-rpc",
+          "name": "@agnes/daemon-rpc",
+          "description": "",
+          "exports": [
+            ".",
+            "./index",
+            "./local/artifact-read-authority",
+            "./local/artifact-read",
+            "./local/auth",
+            "./local/command-binding",
+            "./local/command-queue",
+            "./local/computer-use-control",
+            "./local/follow-up-runner",
+            "./local/index",
+            "./local/methods/acp",
+            "./local/methods/agnes",
+            "./local/methods/artifacts",
+            "./local/methods/config",
+            "./local/methods/diagnostics",
+            "./local/methods/session-environment",
+            "./local/methods/extensions",
+            "./local/methods/session-workspace-reveal",
+            "./local/methods/session-preferences",
+            "./local/methods/session-selection",
+            "./local/methods/refinement",
+            "./local/methods/session-voice",
+            "./local/methods/surfaces",
+            "./local/methods/workspaces",
+            "./local/plan-commands",
+            "./local/project",
+            "./local/prompter",
+            "./local/session-admission",
+            "./local/sessions",
+            "./local/methods/admin",
+            "./local/methods/doctor",
+            "./local/methods/prompt-trace",
+            "./local/methods/fact-chain",
+            "./local/methods/feedback",
+            "./streams",
+            "./local/methods/profile-services"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "daemon-surfaces",
+          "name": "@agnes/daemon-surfaces",
+          "description": "",
+          "exports": [
+            ".",
+            "./index",
+            "./surfaces/artifact-resolver",
+            "./surfaces/boot-coordination",
+            "./surfaces/controller",
+            "./surfaces/deploy-dir",
+            "./surfaces/deployment-policy",
+            "./surfaces/health",
+            "./surfaces/local-runtime",
+            "./surfaces/mount-proxy",
+            "./surfaces/routes",
+            "./surfaces/secret-resolver",
+            "./surfaces/security-headers",
+            "./surfaces/types",
+            "./surfaces/windows-runtime",
+            "./managed",
+            "./managed-process"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "worker-runtime",
+          "name": "@agnes/worker-runtime",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "name": "Host 装配",
+      "description": "按 profile 装配模型、工具、审批、沙箱、存储与插件；缺失接缝时拒绝启动。",
+      "color": "#C77B35",
+      "packages": [
+        {
+          "dir": "host",
+          "name": "@agnes/host",
+          "description": "",
+          "exports": [
+            ".",
+            "./testkit",
+            "./testkit/plugin-registration",
+            "./author-testkit"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-artifacts",
+          "name": "@agnes/host-artifacts",
+          "description": "",
+          "exports": [
+            ".",
+            "./artifact-gc-candidate-scanner",
+            "./artifact-ledger-refs",
+            "./artifact-read-store",
+            "./artifact-ref-index",
+            "./artifact-retention-protection",
+            "./computer-use-artifact-gc",
+            "./private-artifact-store",
+            "./request-media-runtime",
+            "./trajectory-contract",
+            "./trajectory-lifecycle",
+            "./trajectory-network",
+            "./object-gc"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-common",
+          "name": "@agnes/host-common",
+          "description": "",
+          "exports": [
+            ".",
+            "./assemble/owner-ledger",
+            "./assemble/provider-lifetime",
+            "./assemble/provider-registry",
+            "./assemble/service-binding",
+            "./command-policy",
+            "./configuration-lock",
+            "./errors",
+            "./packages/capabilities",
+            "./packages/compat",
+            "./packages/lock-state",
+            "./packages/lockfile",
+            "./packages/manager",
+            "./packages/sources",
+            "./packages/trust-gate",
+            "./packages/workspace",
+            "./paths",
+            "./presets/index",
+            "./presets/admission",
+            "./presets/merge",
+            "./presets/permission",
+            "./presets/provider",
+            "./presets/resolve",
+            "./presets/types",
+            "./presets/view",
+            "./profile/agent",
+            "./profile/canonical",
+            "./profile/composition-freeze",
+            "./profile/composition",
+            "./profile/computer-use",
+            "./profile/demo",
+            "./profile/isolation",
+            "./profile/model-compatibility",
+            "./profile/policy-digest",
+            "./profile/resolve",
+            "./profile/saved-profile",
+            "./profile/sandbox-startup",
+            "./profile/templates",
+            "./profile/types",
+            "./profile-policy",
+            "./publication-dispatch",
+            "./publication-gate",
+            "./quiet-state",
+            "./session-file-access",
+            "./session-tree-schema",
+            "./workspace-authority",
+            "./workspace-policy",
+            "./home-layout",
+            "./home-initialize",
+            "./profile/provider-selection"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-computer-use",
+          "name": "@agnes/host-computer-use",
+          "description": "",
+          "exports": [
+            ".",
+            "./computer-use/app-admission",
+            "./computer-use/driver-lock",
+            "./computer-use/driver-operation-runtime",
+            "./computer-use/host-dispatch",
+            "./computer-use/host-enforcement",
+            "./computer-use/lazy-runtime",
+            "./computer-use/linux-driver-archive",
+            "./computer-use/linux-driver-backend",
+            "./computer-use/linux-driver-download",
+            "./computer-use/linux-driver-install",
+            "./computer-use/linux-driver-verifier",
+            "./computer-use/linux-live-app-identity",
+            "./computer-use/locked-package-mutation-runtime",
+            "./computer-use/locked-package-receipts-sqlite",
+            "./computer-use/macos-driver-archive",
+            "./computer-use/macos-driver-backend",
+            "./computer-use/macos-driver-download",
+            "./computer-use/macos-driver-install",
+            "./computer-use/macos-driver-verifier",
+            "./computer-use/macos-live-app-identity",
+            "./computer-use/rescue",
+            "./computer-use/status",
+            "./computer-use/windows-driver-archive",
+            "./computer-use/windows-driver-backend",
+            "./computer-use/windows-driver-download",
+            "./computer-use/windows-driver-install",
+            "./computer-use/windows-driver-verifier",
+            "./computer-use/computer-use-driver-lock.json"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-extensions",
+          "name": "@agnes/host-extensions",
+          "description": "",
+          "exports": [
+            ".",
+            "./assemble/ext-rows",
+            "./assemble/extension-ports",
+            "./assemble/packages",
+            "./assemble/seams-cordis",
+            "./contracts/adapters",
+            "./deploy/index",
+            "./ext-host/activation-barrier",
+            "./ext-host/api-proxy",
+            "./ext-host/api",
+            "./ext-host/builtin-row-host",
+            "./ext-host/disposers",
+            "./ext-host/extension-isolation-selector",
+            "./ext-host/extension-owners",
+            "./ext-host/extension-status-book",
+            "./ext-host/hooks-isolation-assembly",
+            "./ext-host/hooks-isolation-client",
+            "./ext-host/index",
+            "./ext-host/invocation",
+            "./ext-host/lease",
+            "./ext-host/loader",
+            "./ext-host/managed-host",
+            "./ext-host/manifest",
+            "./ext-host/ports",
+            "./ext-host/preflight",
+            "./ext-host/row-extension-api",
+            "./ext-host/row-extension-host",
+            "./ext-host/row-services",
+            "./ext-host/service-context",
+            "./ext-host/service-invocation",
+            "./ext-host/services",
+            "./ext-host/session-bindings",
+            "./resources/index",
+            "./resources/mcp-manage-port",
+            "./resources/mcp",
+            "./resources/plugin-manage-port",
+            "./resources/refinement-skill-archive",
+            "./resources/refinement-skill-install",
+            "./resources/skill-install-files",
+            "./resources/skill-install-port",
+            "./resources/skill-install",
+            "./resources/skill-preload",
+            "./resources/skill-read-roots",
+            "./resources/skills",
+            "./profile/runtime",
+            "./profile/activation",
+            "./profile/owned-store",
+            "./profile/wakes",
+            "./profile/managed",
+            "./profile/managed-sessions",
+            "./profile/streams",
+            "./assemble/host-grants",
+            "./profile/bundled-app-channels",
+            "./profile/channel-runtime",
+            "./profile/bundled-app",
+            "./profile/channel-targets",
+            "./profile/channel-pairing"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-infrastructure",
+          "name": "@agnes/host-infrastructure",
+          "description": "",
+          "exports": [
+            ".",
+            "./adapters/codex-credentials",
+            "./adapters/credential-files",
+            "./adapters/credential-store",
+            "./adapters/ddl",
+            "./adapters/detached-process",
+            "./adapters/exec-remote",
+            "./adapters/exec",
+            "./adapters/file-secrets-dir",
+            "./adapters/fs-io-local",
+            "./adapters/fs-io-remote",
+            "./adapters/fs-io",
+            "./adapters/fs",
+            "./adapters/mcp-oauth-store",
+            "./adapters/net",
+            "./adapters/platform-win32",
+            "./adapters/platform",
+            "./adapters/powershell-command",
+            "./adapters/powershell",
+            "./adapters/process-identity-default",
+            "./adapters/process-identity",
+            "./adapters/process",
+            "./adapters/public-fetch/index",
+            "./adapters/public-fetch/network",
+            "./adapters/remote-transport",
+            "./adapters/sandbox-local",
+            "./adapters/session-environment",
+            "./adapters/secrets",
+            "./adapters/session-workspace",
+            "./adapters/sql-guard",
+            "./adapters/sqlite-durability",
+            "./adapters/storage-provider",
+            "./adapters/storage-sqlite",
+            "./admin-session-selection",
+            "./audit",
+            "./codex-login",
+            "./configuration",
+            "./sandbox-readiness-manager",
+            "./sandbox-seam",
+            "./session-workspace-runtime",
+            "./workspace-hook-loader",
+            "./workspace-invocation-resolver",
+            "./workspace-seam-contexts",
+            "./git-worktrees",
+            "./workspace",
+            "./doctor",
+            "./system-prompt-settings",
+            "./refinement-registry",
+            "./refinement-settings",
+            "./voice-settings",
+            "./request-traces",
+            "./sandbox-read-paths",
+            "./sandbox-workspace-ancestor",
+            "./documents-directory",
+            "./windows-acl/policy",
+            "./windows-acl/journal",
+            "./windows-acl/leases",
+            "./windows-acl/authority",
+            "./windows-acl/execution",
+            "./windows-acl/host-platform"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "host-providers",
+          "name": "@agnes/host-providers",
+          "description": "",
+          "exports": [
+            ".",
+            "./adapters/platform-provider",
+            "./adapters/sandbox-providers",
+            "./assemble/compaction-engines",
+            "./assemble/compaction",
+            "./assemble/contracts",
+            "./assemble/isolation-inventory",
+            "./assemble/loop-selection",
+            "./assemble/deferred-invocations",
+            "./assemble/loops",
+            "./assemble/model-adapters",
+            "./assemble/model-runtime",
+            "./assemble/ordinary-rows",
+            "./assemble/preset-rows",
+            "./assemble/provider-selection",
+            "./assemble/provider",
+            "./assemble/routes",
+            "./assemble/run-plan",
+            "./assemble/seam-kinds",
+            "./assemble/seam-rows",
+            "./assemble/skill-row",
+            "./assemble/tool-providers",
+            "./profile/bundles-reader",
+            "./profile/sandbox-state",
+            "./profile/session-environment",
+            "./profile/session-sandbox-windows",
+            "./profile/composition-state",
+            "./runtime-generation-view",
+            "./runtime-hot-policy",
+            "./runtime-mutation-gate",
+            "./runtime-plugin-catalogue",
+            "./runtime-session-overlay",
+            "./runtime-target-builder",
+            "./runtime-target-publisher",
+            "./runtime-target-report",
+            "./runtime-target-resource-bootstrap",
+            "./assemble/reference-resolvers",
+            "./assemble/reference-text",
+            "./assemble/reference-history"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "sandbox-remote",
+          "name": "@agnes/sandbox-remote",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "system-node",
+          "name": "@agnes/system-node",
+          "description": "",
+          "exports": [
+            ".",
+            "./process-spawn",
+            "./process-detached",
+            "./windows-pipe",
+            "./node-flags",
+            "./owner-lock",
+            "./process-broker",
+            "./native",
+            "./deployment-network",
+            "./realpath",
+            "./command-path",
+            "./windows-acl",
+            "./windows-acl-worker"
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "Core 内核",
+      "description": "执行状态机、事件事实、人工决策与可恢复执行；模型提议在这里被结算。",
+      "color": "#8A4F9E",
+      "packages": [
+        {
+          "dir": "core",
+          "name": "@agnes/core",
+          "description": "",
+          "exports": [
+            ".",
+            "./artifacts",
+            "./command-table",
+            "./testkit"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "core-child-control",
+          "name": "@agnes/core-child-control",
+          "description": "",
+          "exports": [
+            ".",
+            "./child/admission",
+            "./child/allowlist",
+            "./child/credits",
+            "./child/directory",
+            "./child/events",
+            "./child/store",
+            "./child/types"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "core-common",
+          "name": "@agnes/core-common",
+          "description": "",
+          "exports": [
+            ".",
+            "./command-table/hard-block",
+            "./command-table/outward",
+            "./command-table/prefix",
+            "./command-table/rules",
+            "./command-table/split",
+            "./context-diagnostics",
+            "./ids",
+            "./request/sha256-node",
+            "./request/sha256-portable",
+            "./jcs",
+            "./loop/registry",
+            "./request/hash",
+            "./step/op-state",
+            "./step/preset",
+            "./types",
+            "./workspace-path"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "core-effects",
+          "name": "@agnes/core-effects",
+          "description": "",
+          "exports": [
+            ".",
+            "./effects/approval-answer",
+            "./effects/effect",
+            "./effects/execute-permits",
+            "./effects/fs-guard",
+            "./effects/platform-facts",
+            "./effects/remote-transport",
+            "./effects/runtime",
+            "./effects/scheduler",
+            "./effects/seams",
+            "./effects/tool-context",
+            "./effects/tool-dispatch",
+            "./effects/tool-providers",
+            "./effects/tool-result",
+            "./effects/tool-runtime",
+            "./effects/wrap",
+            "./workspace/runtime"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "core-ledger",
+          "name": "@agnes/core-ledger",
+          "description": "",
+          "exports": [
+            ".",
+            "./invariants/core-checks",
+            "./invariants/registry",
+            "./log/delivery-marker",
+            "./log/fork-seed",
+            "./log/integrity",
+            "./log/memory-storage",
+            "./log/relations",
+            "./log/scan-pages",
+            "./log/session-log",
+            "./log/storage",
+            "./log/verified-head",
+            "./project/cache-health",
+            "./project/clip",
+            "./project/deliverables",
+            "./project/child-trace-cache",
+            "./project/named",
+            "./project/rlaf",
+            "./project/surface",
+            "./project/trace",
+            "./project/turns",
+            "./project/ui-inline-slots",
+            "./project/ui-live-slots",
+            "./project/ui",
+            "./project/usage",
+            "./reduce/chunked-map",
+            "./reduce/reducer",
+            "./reduce/refinement-entry-meta",
+            "./reduce/refinement-run",
+            "./reduce/refinement-save",
+            "./reduce/shapes",
+            "./reduce/state",
+            "./reduce/tracker",
+            "./registry/owner-batch",
+            "./project/fact-chain",
+            "./testkit/encode-ledger-state"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "history-index",
+          "name": "@agnes/history-index",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "ai-base-code",
+      "name": "AI / Base / Code",
+      "description": "模型协议与流解析、标准工具、编程工作流、默认 Loop 与文件记忆。",
+      "color": "#3C8C5A",
+      "packages": [
+        {
+          "dir": "ai",
+          "name": "@agnes/ai",
+          "description": "",
+          "exports": [
+            ".",
+            "./model-adapter",
+            "./testkit"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "base",
+          "name": "@agnes/base",
+          "description": "",
+          "exports": [
+            ".",
+            "./search",
+            "./computer-use",
+            "./schedule",
+            "./approval-policy",
+            "./testkit",
+            "./presets/*",
+            "./plan-mode",
+            "./sandbox",
+            "./plugin-creator",
+            "./provided-contracts"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "batch",
+          "name": "@agnes/batch",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "code",
+          "name": "@agnes/code",
+          "description": "",
+          "exports": [
+            ".",
+            "./runtime",
+            "./runtime/testkit",
+            "./presets/*"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "loop-default",
+          "name": "@agnes/loop-default",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "loop-jev",
+          "name": "@agnes/loop-jev",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "memory-file",
+          "name": "@agnes/memory-file",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "model-adapters",
+          "name": "@agnes/model-adapters",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "runtime-python",
+          "name": "@agnes/runtime-python",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "name": "协议与契约",
+      "description": "协议 schema、方法表、运行时校验，以及 provider kind、UI 数据源与 worktree 契约。",
+      "color": "#4F6B8A",
+      "packages": [
+        {
+          "dir": "protocol",
+          "name": "@agnes/protocol",
+          "description": "",
+          "exports": [
+            ".",
+            "./command-line",
+            "./intelligent-ui",
+            "./layout",
+            "./gen/*"
+          ],
+          "version": "0.1.0"
+        },
+        {
+          "dir": "protocol-validation",
+          "name": "@agnes/protocol-validation",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "extension-api",
+          "name": "@agnes/extension-api",
+          "description": "",
+          "exports": [
+            ".",
+            "./host",
+            "./mcp-naming",
+            "./seams",
+            "./testkit",
+            "./testkit/persistence-contract",
+            "./channel-contract"
+          ],
+          "version": "5.23.0"
+        },
+        {
+          "dir": "intelligent-ui-contract",
+          "name": "@agnes/intelligent-ui-contract",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "git-worktree-contract",
+          "name": "@agnes/git-worktree-contract",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "plugin-runtime",
+      "name": "插件运行时",
+      "description": "Cordis 生命周期、插件流、包快照与隔离；后端插件与浏览器模块是不同运行时表面。",
+      "color": "#B05A4A",
+      "packages": [
+        {
+          "dir": "cordis",
+          "name": "@agnes/cordis",
+          "description": "Vendored Cordis core (source: @deepseek-ai/cordis@4.0.2, see VENDORED.md)",
+          "exports": [
+            ".",
+            "./host"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "cordis-loader",
+          "name": "@agnes/cordis-loader",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "plugin-runtime",
+          "name": "@agnes/plugin-runtime",
+          "description": "",
+          "exports": [
+            ".",
+            "./host",
+            "./bundled",
+            "./testkit",
+            "./provided-externals",
+            "./deferred-contract",
+            "./channel-contract"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "plugin-streams",
+          "name": "@agnes/plugin-streams",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "package-manager",
+          "name": "@agnes/package-manager",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "package-isolation",
+          "name": "@agnes/package-isolation",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "resource-governance",
+      "name": "资源治理",
+      "description": "MCP、Skills 与资源定义、信任、启用、快照和运行时挂载。",
+      "color": "#6B7A2F",
+      "packages": [
+        {
+          "dir": "resource-control-cli",
+          "name": "@agnes/resource-control-cli",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-contracts",
+          "name": "@agnes/resource-control-contracts",
+          "description": "",
+          "exports": [
+            ".",
+            "./schema",
+            "./mcp-presets"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-daemon",
+          "name": "@agnes/resource-control-daemon",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-runtime",
+          "name": "@agnes/resource-control-runtime",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-store",
+          "name": "@agnes/resource-control-store",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-web",
+          "name": "@agnes/resource-control-web",
+          "description": "",
+          "exports": [
+            "./credentials",
+            "./credentials-locale",
+            "./credentials-api",
+            "./credential-create",
+            "./admin",
+            "./api",
+            "./locale-shell",
+            "./standalone",
+            "./types"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "resource-control-worker",
+          "name": "@agnes/resource-control-worker",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "web-ui",
+      "name": "Web UI",
+      "description": "页面装配、唯一 antd 组件层、前端插件槽位、主题皮肤与工作台模块。",
+      "color": "#2F6FA8",
+      "packages": [
+        {
+          "dir": "web-admin",
+          "name": "@agnes/web-admin",
+          "description": "",
+          "exports": [
+            "./admin/plugins/admin",
+            "./admin/plugins/api",
+            "./admin/plugins/candidates",
+            "./admin/plugins/capability-review",
+            "./admin/plugins/control-panel",
+            "./admin/plugins/install-review",
+            "./admin/plugins/locales/admin",
+            "./admin/plugins/operation-feedback",
+            "./admin/plugins/locales/shell",
+            "./admin/plugins/session-loop",
+            "./admin/plugins/source-form",
+            "./admin/plugins/standalone",
+            "./admin/plugins/types",
+            "./agents",
+            "./admin/resources/api",
+            "./admin/resources/types",
+            "./oauth-controls",
+            "./permission-picker",
+            "./provider-picker",
+            "./settings",
+            "./settings/api",
+            "./settings/automation-locale",
+            "./settings/child-engines",
+            "./settings/choices",
+            "./settings/config-schemas",
+            "./settings/context",
+            "./settings/examples",
+            "./settings/feedback",
+            "./settings/hub",
+            "./settings/jobs-api",
+            "./settings/jobs-locales",
+            "./settings/jobs-panel",
+            "./settings/locales",
+            "./settings/memory",
+            "./settings/pages",
+            "./settings/refinement",
+            "./settings/registry",
+            "./settings/runtime-panels",
+            "./settings/schedule-model",
+            "./settings/schedules",
+            "./settings/search",
+            "./settings/security-status",
+            "./settings/session-choice",
+            "./settings/session-tools",
+            "./settings/side-models",
+            "./settings/voice",
+            "./settings/status-check",
+            "./settings/system-prompt",
+            "./settings/system-prompt-api",
+            "./settings/terminal-screen",
+            "./settings/triggers-api",
+            "./settings/triggers",
+            "./first-run"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-client",
+          "name": "@agnes/web-client",
+          "description": "Author-facing API for Agnes web client modules (in-page plugins); WC6 of the web client modules design",
+          "exports": [
+            ".",
+            "./testkit"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-conversation",
+          "name": "@agnes/web-conversation",
+          "description": "",
+          "exports": [
+            "./approval-card",
+            "./approval",
+            "./composer",
+            "./computer-use-pane",
+            "./computer-use-state",
+            "./computer-use",
+            "./conversation-card-layout",
+            "./conversation-visibility",
+            "./default-tool-cards",
+            "./document-preview",
+            "./goal-card",
+            "./live-projection",
+            "./markdown",
+            "./plan-mode",
+            "./presentation",
+            "./tool-icon",
+            "./trace-panel",
+            "./usage",
+            "./conversation-registry",
+            "./workbench/terminal",
+            "./workbench",
+            "./session-actions",
+            "./goal-renderers",
+            "./interaction-renderer"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-foundation",
+          "name": "@agnes/web-foundation",
+          "description": "",
+          "exports": [
+            "./appearance",
+            "./browser-log",
+            "./client-modules/runtime-status",
+            "./diagnostics-redact",
+            "./locale-bridge",
+            "./locale-catalog",
+            "./input-modality",
+            "./locale-preference",
+            "./locales/app",
+            "./locales/composer",
+            "./locales/computer-use",
+            "./locales/goal",
+            "./locales/index-shell",
+            "./locales/server-errors",
+            "./locales/session",
+            "./locales/settings",
+            "./locales/timeline",
+            "./locales/tool-cards",
+            "./skin",
+            "./theme",
+            "./testkit/locale"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-server",
+          "name": "@agnes/web-server",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-slots",
+          "name": "@agnes/web-slots",
+          "description": "React-free declaration and lifecycle kernel for Agnes browser slots",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-ui",
+          "name": "@agnes/web-ui",
+          "description": "Web UI component layer: the only package allowed to import antd/@ant-design (spec 2026-09-24-web-ui-component-system-design)",
+          "exports": [
+            ".",
+            "./html-preview-resources",
+            "./pdf-preview-document",
+            "./conversation",
+            "./x",
+            "./layers.css",
+            "./components.css",
+            "./refinement.css",
+            "./tokens.css",
+            "./intelligent-ui.css",
+            "./terminal"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "web-units",
+          "name": "@agnes/web-units",
+          "description": "Stable built-in web unit identities and contributes.client contracts for the Agnes web shell",
+          "exports": [
+            ".",
+            "./shell",
+            "./admin-pane-store",
+            "./locales/settings-shell",
+            "./diagnostics-types",
+            "./diagnostics-zip",
+            "./diagnostics-viewer",
+            "./diagnostics-locale",
+            "./trace-locale",
+            "./message-feedback"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "judgment-ui",
+          "name": "@agnes/judgment-ui",
+          "description": "Browser settings source for the judgment optional package",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "superagent-ui",
+          "name": "@agnes/superagent-ui",
+          "description": "Browser panel source for the Superagent bundled package",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    },
+    {
+      "id": "supporting",
+      "name": "支撑与发布",
+      "description": "通道适配、格式转换、可观测性、错误脱敏、判断/超级智能体与发行装配。",
+      "color": "#7A6A58",
+      "packages": [
+        {
+          "dir": "bridges",
+          "name": "@agnes/bridges",
+          "description": "",
+          "exports": [
+            ".",
+            "./convert",
+            "./trajectory",
+            "./data/*"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "channels",
+          "name": "@agnes/channels",
+          "description": "",
+          "exports": [
+            ".",
+            "./adapter",
+            "./testkit",
+            "./bridge"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "cosmokit",
+          "name": "@agnes/cosmokit",
+          "description": "Vendored utilities (source: @deepseek-ai/cosmokit@1.8.3, see VENDORED.md)",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "distribution",
+          "name": "@agnes/distribution",
+          "description": "",
+          "exports": [
+            ".",
+            "./refinement-model"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "error-sanitization",
+          "name": "@agnes/error-sanitization",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "judgment",
+          "name": "@agnes/judgment",
+          "description": "",
+          "exports": [
+            "."
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "observability",
+          "name": "@agnes/observability",
+          "description": "",
+          "exports": [
+            ".",
+            "./contract",
+            "./testkit"
+          ],
+          "version": "0.0.0"
+        },
+        {
+          "dir": "superagent",
+          "name": "@agnes/superagent",
+          "description": "",
+          "exports": [
+            ".",
+            "./panel-api"
+          ],
+          "version": "0.0.0"
+        }
+      ]
+    }
+  ],
+  "totalPackages": 70
+}

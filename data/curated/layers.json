@@ -1,0 +1,74 @@
+{
+  "layers": [
+    {
+      "id": "clients",
+      "name": "客户端",
+      "description": "用户输入、审批交互、会话提交与结果呈现。CLI、TUI、Web 与 SDK 共享同一后端会话。",
+      "color": "#4F5BD5",
+      "packages": ["cli", "cli-tui", "web", "sdk"]
+    },
+    {
+      "id": "daemon",
+      "name": "daemon / worker",
+      "description": "每个 AGH_HOME 的唯一实例与控制面：会话目录、worker 池、审批路由与执行环境。",
+      "color": "#2C7F8C",
+      "packages": ["daemon", "daemon-admin", "daemon-foundation", "daemon-rpc", "daemon-surfaces", "worker-runtime"]
+    },
+    {
+      "id": "host",
+      "name": "Host 装配",
+      "description": "按 profile 装配模型、工具、审批、沙箱、存储与插件；缺失接缝时拒绝启动。",
+      "color": "#C77B35",
+      "packages": ["host", "host-artifacts", "host-common", "host-computer-use", "host-extensions", "host-infrastructure", "host-providers", "sandbox-remote", "system-node"]
+    },
+    {
+      "id": "core",
+      "name": "Core 内核",
+      "description": "执行状态机、事件事实、人工决策与可恢复执行；模型提议在这里被结算。",
+      "color": "#8A4F9E",
+      "packages": ["core", "core-child-control", "core-common", "core-effects", "core-ledger", "history-index"]
+    },
+    {
+      "id": "ai-base-code",
+      "name": "AI / Base / Code",
+      "description": "模型协议与流解析、标准工具、编程工作流、默认 Loop 与文件记忆。",
+      "color": "#3C8C5A",
+      "packages": ["ai", "base", "batch", "code", "loop-default", "loop-jev", "memory-file", "model-adapters", "runtime-python"]
+    },
+    {
+      "id": "protocol",
+      "name": "协议与契约",
+      "description": "协议 schema、方法表、运行时校验，以及 provider kind、UI 数据源与 worktree 契约。",
+      "color": "#4F6B8A",
+      "packages": ["protocol", "protocol-validation", "extension-api", "intelligent-ui-contract", "git-worktree-contract"]
+    },
+    {
+      "id": "plugin-runtime",
+      "name": "插件运行时",
+      "description": "Cordis 生命周期、插件流、包快照与隔离；后端插件与浏览器模块是不同运行时表面。",
+      "color": "#B05A4A",
+      "packages": ["cordis", "cordis-loader", "plugin-runtime", "plugin-streams", "package-manager", "package-isolation"]
+    },
+    {
+      "id": "resource-governance",
+      "name": "资源治理",
+      "description": "MCP、Skills 与资源定义、信任、启用、快照和运行时挂载。",
+      "color": "#6B7A2F",
+      "packages": ["resource-control-cli", "resource-control-contracts", "resource-control-daemon", "resource-control-runtime", "resource-control-store", "resource-control-web", "resource-control-worker"]
+    },
+    {
+      "id": "web-ui",
+      "name": "Web UI",
+      "description": "页面装配、唯一 antd 组件层、前端插件槽位、主题皮肤与工作台模块。",
+      "color": "#2F6FA8",
+      "packages": ["web-admin", "web-client", "web-conversation", "web-foundation", "web-server", "web-slots", "web-ui", "web-units", "judgment-ui", "superagent-ui"]
+    },
+    {
+      "id": "supporting",
+      "name": "支撑与发布",
+      "description": "通道适配、格式转换、可观测性、错误脱敏、判断/超级智能体与发行装配。",
+      "color": "#7A6A58",
+      "packages": ["bridges", "channels", "cosmokit", "distribution", "error-sanitization", "judgment", "observability", "superagent"]
+    }
+  ]
+}

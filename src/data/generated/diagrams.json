@@ -1,0 +1,2362 @@
+{
+  "diagrams": [
+    {
+      "id": "overview",
+      "title": "Agnes Harness 运行时架构",
+      "type": "architecture",
+      "meta": {
+        "title": "Agnes Harness 运行时架构",
+        "diagramType": "architecture",
+        "sourceRef": "agnes-harness 工作区源码（docs/develop/architecture.md 与源码交叉核对）",
+        "locale": "zh-CN",
+        "scope": "系统级概览：单个 AGH_HOME 实例；按包聚合为子系统，不展开包内类与函数。",
+        "notes": [
+          "MHS/AgnesHub 设备接入不在本仓库实现；README 标注为官方插件、集成进行中。",
+          "Web 另有同源 HTTP BFF 管理路径（如 /admin/resources/api），图中未单列。",
+          "普通后端插件与 Host 同进程执行；审批与沙箱不隔离任意插件代码。",
+          "README 称 Windows 尚未端到端验证，维护检查覆盖 macOS 与 Linux。"
+        ],
+        "sourceFiles": {
+          "packages/ai/src/adapters/pi/index.ts": "113e05940d496abb9316d93b85a6e04c045ebb47",
+          "packages/base/src/mcp/connect.ts": "c50501d7d1d641e1156707ea9b6af8a7f3399210",
+          "packages/core/src/kernel.ts": "2d8eda84cc4071ef3fa8af11b7573d517d408cf3",
+          "packages/core/src/loop/ports.ts": "ef076869919c5a67de2976e3a1dbc4f6d1a1c3da",
+          "packages/daemon/src/supervisor/assembly-packages.ts": "8f67d11e099e5e123500aa9b6808e463db429c99",
+          "packages/daemon/src/supervisor/runtime.ts": "3f9ccf6bc558cee2f504ce6cbec21d52c94c3c75",
+          "packages/daemon/src/supervisor/worker-pool.ts": "308192f36dc7c3f92109ee090d9fa229838c8174",
+          "packages/host-infrastructure/src/adapters/storage-sqlite.ts": "6820815f91c8c2cc7e38c89faaa2533de726e744",
+          "packages/host-providers/src/assemble/model-adapters.ts": "38b80a388d833f1e22049db06df985fd88b21d8d",
+          "packages/host/src/runtime/assemble/assemble.ts": "990ca197da6dc14d596282121381531ca752183b",
+          "packages/host/src/runtime/assemble/runtime-target.ts": "1cb989b7ef750d381d1a9ab9cc11f238518a33d1",
+          "packages/loop-default/src/index.ts": "2bbad8eaca931a36c77fbf6531603eb472f34c03",
+          "packages/package-manager/src/runtime-snapshots-generations.ts": "763d999ac1a3be64e3fe89c561708d9494cdb6b9",
+          "packages/sdk/src/client.ts": "b55ebaa16752ef8a985d757dd690c3be0da854ac",
+          "packages/web/src/app/backend-connection.ts": "4155afe272cea30c7329cd60dbde515b91c9b67f",
+          "packages/worker-runtime/src/main.ts": "010370cdd2798c337b2ef4a1d2628ffb1eac34b4"
+        },
+        "sourceCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f",
+        "viewId": "overview"
+      },
+      "layout": {
+        "direction": "down",
+        "version": "templates-v4-clearance-compact-elkjs-0.11.0",
+        "strategy": "layered-0"
+      },
+      "groups": [
+        {
+          "id": "runtime",
+          "label": "AGH 后端运行时（每 AGH_HOME 一实例）",
+          "kind": "runtime",
+          "position": {
+            "x": 32,
+            "y": 437.5
+          },
+          "size": {
+            "width": 1493,
+            "height": 1132.75
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "clients",
+          "label": "Web · CLI · TUI 客户端",
+          "kind": "system",
+          "module": "clients",
+          "subtitle": "输入、审批交互与结果展示",
+          "facts": [
+            "Web 会话经 @agnes/sdk/browser 建立 WebSocket（agnes-v1）",
+            "管理/插件服务走同源 HTTP BFF（@agnes/web-server）",
+            "CLI/TUI 与 Web 共享同一后端会话"
+          ],
+          "source": {
+            "file": "packages/web/src/app/backend-connection.ts",
+            "lineStart": 8,
+            "lineEnd": 24,
+            "symbol": "createBackendConnection",
+            "kind": "source"
+          },
+          "position": {
+            "x": 284,
+            "y": 32
+          },
+          "size": {
+            "width": 360,
+            "height": 134
+          }
+        },
+        {
+          "id": "sdk",
+          "label": "@agnes/sdk",
+          "kind": "service",
+          "module": "protocol",
+          "subtitle": "协议、传输、会话句柄与请求日志",
+          "facts": [
+            "浏览器使用 transport.kind 'ws'；Node 客户端另有本地连接",
+            "createClient 组装 RpcConnection 与自动重连",
+            "会话、提示、事件与审批共用同一条连接"
+          ],
+          "source": {
+            "file": "packages/sdk/src/client.ts",
+            "lineStart": 996,
+            "lineEnd": 998,
+            "symbol": "createClient",
+            "kind": "source"
+          },
+          "position": {
+            "x": 295,
+            "y": 244
+          },
+          "size": {
+            "width": 338,
+            "height": 108
+          }
+        },
+        {
+          "id": "daemon",
+          "label": "Daemon / App Server（agnesd）",
+          "kind": "service",
+          "module": "daemon",
+          "subtitle": "每 AGH_HOME 单实例：会话目录、控制面与审批路由",
+          "facts": [
+            "acquireOwnerLock 保证同一 home 只有一个实例",
+            "启动顺序：stores → workers → listener → dispatch → runtime",
+            "createSqliteStorage 打开 sessions.db 与包表"
+          ],
+          "source": {
+            "file": "packages/daemon/src/supervisor/runtime.ts",
+            "lineStart": 61,
+            "lineEnd": 79,
+            "symbol": "startSupervisor",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 284,
+            "y": 495.5
+          },
+          "size": {
+            "width": 360,
+            "height": 158
+          }
+        },
+        {
+          "id": "worker",
+          "label": "@agnes/worker-runtime",
+          "kind": "service",
+          "module": "worker",
+          "subtitle": "会话/服务 worker 进程，承载执行环境",
+          "facts": [
+            "经 supervisor socket 回连，hello 携带 workerGeneration",
+            "每代际组装 Host 并 applyRuntimeTarget",
+            "MCP 服务器以 Host ext: 行挂载"
+          ],
+          "source": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 141,
+            "lineEnd": 150,
+            "symbol": "runWorker",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 901,
+            "y": 747.5
+          },
+          "size": {
+            "width": 360,
+            "height": 134
+          }
+        },
+        {
+          "id": "host",
+          "label": "Host 运行时装配",
+          "kind": "component",
+          "module": "host",
+          "subtitle": "配置、凭据、平台适配器、插件装配与 Kernel 创建",
+          "facts": [
+            "assemble() 分五阶段装配 packages、seams、provider 与 kernel",
+            "RuntimeTargetPublisher 校验并发布插件树",
+            "Agent Loop 由 profile 选择，默认 @agnes/loop-default"
+          ],
+          "source": {
+            "file": "packages/host/src/runtime/assemble/assemble.ts",
+            "lineStart": 354,
+            "lineEnd": 372,
+            "symbol": "assemble",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 889,
+            "y": 967.5
+          },
+          "size": {
+            "width": 360,
+            "height": 132
+          }
+        },
+        {
+          "id": "core",
+          "label": "Core Kernel",
+          "kind": "business",
+          "module": "core",
+          "subtitle": "模型/工具执行状态机、授权、持久事实与恢复",
+          "facts": [
+            "唯一持久执行权威：decision/state 与事件账本",
+            "loopFactory 驱动步进，provider 端口发起模型调用",
+            "工具审批与沙箱经 Host 提供的 seam 落实"
+          ],
+          "source": {
+            "file": "packages/core/src/kernel.ts",
+            "lineStart": 336,
+            "lineEnd": 360,
+            "symbol": "Kernel",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 889,
+            "y": 1178.25
+          },
+          "size": {
+            "width": 360,
+            "height": 132
+          }
+        },
+        {
+          "id": "plugins",
+          "label": "@agnes/loop-default 与插件行",
+          "kind": "component",
+          "module": "plugins",
+          "subtitle": "Loop、工具、模型适配器、钩子与面板均为插件",
+          "facts": [
+            "默认 Agent Loop 本身是插件 @agnes/loop-default",
+            "@agnes/plugin-runtime 导出 defineLoop/defineTool 等作者入口",
+            "普通后端插件为进程内可信代码"
+          ],
+          "source": {
+            "file": "packages/loop-default/src/index.ts",
+            "lineStart": 26,
+            "lineEnd": 45,
+            "symbol": "create",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 889,
+            "y": 1388.25
+          },
+          "size": {
+            "width": 360,
+            "height": 158
+          }
+        },
+        {
+          "id": "package-manager",
+          "label": "PackageManager / 资源治理",
+          "kind": "component",
+          "module": "packages",
+          "subtitle": "校验插件快照、发布代际、治理 MCP 与 Skills 资源",
+          "facts": [
+            "唯一 lockfile 写入者",
+            "代际目录 .runtime-generations 保存不可变代码归档",
+            "新会话绑定新代际，旧会话保留原代码"
+          ],
+          "source": {
+            "file": "packages/package-manager/src/runtime-snapshots-generations.ts",
+            "lineStart": 149,
+            "lineEnd": 165,
+            "symbol": "RuntimeGenerationSnapshotStore",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 80,
+            "y": 731.5
+          },
+          "size": {
+            "width": 360,
+            "height": 158
+          }
+        },
+        {
+          "id": "ai",
+          "label": "@agnes/ai 与模型适配器",
+          "kind": "component",
+          "module": "ai",
+          "subtitle": "Provider 协议、流式解析与适配器目录",
+          "facts": [
+            "PiAdapter、Agnes Sys1、OpenAI 音频等适配器",
+            "Host 通过 installModelAdapters 注册适配器",
+            "模型目录由适配器发布，鉴权走凭据 seam"
+          ],
+          "source": {
+            "file": "packages/ai/src/adapters/pi/index.ts",
+            "lineStart": 221,
+            "lineEnd": 245,
+            "symbol": "PiAdapter",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 489,
+            "y": 1190.25
+          },
+          "size": {
+            "width": 360,
+            "height": 108
+          }
+        },
+        {
+          "id": "storage",
+          "label": "AGH_HOME 存储",
+          "kind": "database",
+          "module": "storage",
+          "subtitle": "sessions.db、包表、Core 账本与插件代际",
+          "facts": [
+            "SQLite 由 @agnes/host-infrastructure 的 createSqliteStorage 创建",
+            "Core 事件账本记录执行历史",
+            "代际目录位于 profile 下 .runtime-generations"
+          ],
+          "source": {
+            "file": "packages/host-infrastructure/src/adapters/storage-sqlite.ts",
+            "lineStart": 295,
+            "lineEnd": 310,
+            "symbol": "createSqliteStorage",
+            "kind": "source"
+          },
+          "groupId": "runtime",
+          "position": {
+            "x": 56,
+            "y": 1388.25
+          },
+          "size": {
+            "width": 360,
+            "height": 132
+          }
+        },
+        {
+          "id": "model-api",
+          "label": "模型服务 API",
+          "kind": "external",
+          "subtitle": "外部 HTTPS 推理端点",
+          "facts": [
+            "Agnes/OpenAI 兼容或订阅网关",
+            "由模型适配器按凭据调用"
+          ],
+          "position": {
+            "x": 503.5,
+            "y": 1624.25
+          },
+          "size": {
+            "width": 331,
+            "height": 82
+          }
+        },
+        {
+          "id": "mcp",
+          "label": "MCP 服务器 / 外部系统",
+          "kind": "external",
+          "subtitle": "工具、资源与提示的外部提供方",
+          "facts": [
+            "stdio / Streamable HTTP / 旧版 SSE 传输",
+            "OAuth 服务器按存储的登录逐请求读取"
+          ],
+          "position": {
+            "x": 1320,
+            "y": 1624.25
+          },
+          "size": {
+            "width": 360,
+            "height": 108
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-clients-sdk",
+          "source": "clients",
+          "target": "sdk",
+          "kind": "call",
+          "label": "createClient 建立连接",
+          "evidence": "source",
+          "site": {
+            "file": "packages/web/src/app/backend-connection.ts",
+            "lineStart": 12,
+            "lineEnd": 21,
+            "symbol": "createClient"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 464,
+                "y": 178
+              },
+              {
+                "x": 464,
+                "y": 232
+              }
+            ],
+            "labelAt": {
+              "x": 464,
+              "y": 205
+            }
+          }
+        },
+        {
+          "id": "e-sdk-daemon",
+          "source": "sdk",
+          "target": "daemon",
+          "kind": "request",
+          "label": "agnes-v1 WebSocket / 本地 RPC",
+          "evidence": "source",
+          "site": {
+            "file": "packages/sdk/src/client.ts",
+            "lineStart": 207,
+            "lineEnd": 212,
+            "symbol": "RpcConnection"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 476,
+                "y": 364
+              },
+              {
+                "x": 476,
+                "y": 483.5
+              }
+            ],
+            "labelAt": {
+              "x": 476,
+              "y": 420.99
+            }
+          }
+        },
+        {
+          "id": "e-daemon-worker",
+          "source": "daemon",
+          "target": "worker",
+          "kind": "call",
+          "label": "spawn worker 进程",
+          "evidence": "source",
+          "site": {
+            "file": "packages/daemon/src/supervisor/worker-pool.ts",
+            "lineStart": 531,
+            "lineEnd": 535,
+            "symbol": "spawn"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 624,
+                "y": 665.5
+              },
+              {
+                "x": 624,
+                "y": 767.5
+              },
+              {
+                "x": 889,
+                "y": 767.5
+              }
+            ],
+            "labelAt": {
+              "x": 624,
+              "y": 731.5
+            }
+          }
+        },
+        {
+          "id": "e-worker-host",
+          "source": "worker",
+          "target": "host",
+          "kind": "call",
+          "label": "createHost 组装",
+          "evidence": "source",
+          "site": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 433,
+            "lineEnd": 437,
+            "symbol": "createHost"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1081,
+                "y": 893.5
+              },
+              {
+                "x": 1081,
+                "y": 955.5
+              }
+            ],
+            "labelAt": {
+              "x": 1081,
+              "y": 924.5
+            }
+          }
+        },
+        {
+          "id": "e-host-core",
+          "source": "host",
+          "target": "core",
+          "kind": "call",
+          "label": "createKernel",
+          "evidence": "source",
+          "site": {
+            "file": "packages/host/src/runtime/assemble/assemble.ts",
+            "lineStart": 138,
+            "lineEnd": 142,
+            "symbol": "createKernel"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1057,
+                "y": 1111.5
+              },
+              {
+                "x": 1057,
+                "y": 1166.25
+              }
+            ],
+            "labelAt": {
+              "x": 1057,
+              "y": 1138.875
+            }
+          }
+        },
+        {
+          "id": "e-host-plugins",
+          "source": "host",
+          "target": "plugins",
+          "kind": "call",
+          "label": "挂载 runtime target",
+          "evidence": "source",
+          "site": {
+            "file": "packages/host/src/runtime/assemble/runtime-target.ts",
+            "lineStart": 303,
+            "lineEnd": 314,
+            "symbol": "apply"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1261,
+                "y": 1079.5
+              },
+              {
+                "x": 1261,
+                "y": 1408.25
+              }
+            ],
+            "labelAt": {
+              "x": 1261,
+              "y": 1139.24
+            }
+          }
+        },
+        {
+          "id": "e-core-plugins",
+          "source": "core",
+          "target": "plugins",
+          "kind": "call",
+          "label": "驱动选中的 Loop",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core/src/kernel.ts",
+            "lineStart": 657,
+            "lineEnd": 660,
+            "symbol": "resolve"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1069,
+                "y": 1322.25
+              },
+              {
+                "x": 1069,
+                "y": 1376.25
+              }
+            ],
+            "labelAt": {
+              "x": 1069,
+              "y": 1349.25
+            }
+          }
+        },
+        {
+          "id": "e-host-ai",
+          "source": "host",
+          "target": "ai",
+          "kind": "call",
+          "label": "注册模型适配器",
+          "evidence": "source",
+          "site": {
+            "file": "packages/host-providers/src/assemble/model-adapters.ts",
+            "lineStart": 303,
+            "lineEnd": 305,
+            "symbol": "installModelAdapters"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 877,
+                "y": 1079.5
+              },
+              {
+                "x": 829,
+                "y": 1079.5
+              },
+              {
+                "x": 829,
+                "y": 1178.25
+              }
+            ],
+            "labelAt": {
+              "x": 829,
+              "y": 1138.51
+            }
+          }
+        },
+        {
+          "id": "e-ai-model",
+          "source": "ai",
+          "target": "model-api",
+          "kind": "request",
+          "label": "HTTPS 流式请求",
+          "evidence": "source",
+          "site": {
+            "file": "packages/ai/src/adapters/pi/index.ts",
+            "lineStart": 500,
+            "lineEnd": 510,
+            "symbol": "fetch"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 657,
+                "y": 1310.25
+              },
+              {
+                "x": 657,
+                "y": 1624.25
+              }
+            ],
+            "labelAt": {
+              "x": 657,
+              "y": 1467.25
+            }
+          }
+        },
+        {
+          "id": "e-core-storage",
+          "source": "core",
+          "target": "storage",
+          "kind": "data",
+          "label": "追加事件账本",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core/src/loop/ports.ts",
+            "lineStart": 269,
+            "lineEnd": 275,
+            "symbol": "commit"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 909,
+                "y": 1321.0828157299975
+              },
+              {
+                "x": 909,
+                "y": 1349.6664078649987
+              },
+              {
+                "x": 384,
+                "y": 1349.6664078649987
+              },
+              {
+                "x": 384,
+                "y": 1378.25
+              }
+            ],
+            "labelAt": {
+              "x": 596.99,
+              "y": 1349.6664078649987
+            }
+          }
+        },
+        {
+          "id": "e-daemon-storage",
+          "source": "daemon",
+          "target": "storage",
+          "kind": "data",
+          "label": "打开 sessions.db",
+          "evidence": "source",
+          "site": {
+            "file": "packages/daemon/src/supervisor/runtime.ts",
+            "lineStart": 216,
+            "lineEnd": 221,
+            "symbol": "createSqliteStorage"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 464,
+                "y": 665.5
+              },
+              {
+                "x": 464,
+                "y": 997.5
+              },
+              {
+                "x": 324.8,
+                "y": 997.5
+              },
+              {
+                "x": 324.8,
+                "y": 1378.25
+              }
+            ],
+            "labelAt": {
+              "x": 464,
+              "y": 928.51
+            }
+          }
+        },
+        {
+          "id": "e-daemon-pm",
+          "source": "daemon",
+          "target": "package-manager",
+          "kind": "call",
+          "label": "createPackageManager",
+          "evidence": "source",
+          "site": {
+            "file": "packages/daemon/src/supervisor/assembly-packages.ts",
+            "lineStart": 48,
+            "lineEnd": 55,
+            "symbol": "createPackageManager"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 304,
+                "y": 665.5
+              },
+              {
+                "x": 304,
+                "y": 719.5
+              }
+            ],
+            "labelAt": {
+              "x": 304,
+              "y": 692.5
+            }
+          }
+        },
+        {
+          "id": "e-pm-storage",
+          "source": "package-manager",
+          "target": "storage",
+          "kind": "data",
+          "label": "写入代际归档",
+          "evidence": "source",
+          "site": {
+            "file": "packages/package-manager/src/runtime-snapshots-generations.ts",
+            "lineStart": 229,
+            "lineEnd": 240,
+            "symbol": "mkdirDurablySync"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 248,
+                "y": 901.5
+              },
+              {
+                "x": 248,
+                "y": 1388.25
+              }
+            ],
+            "labelAt": {
+              "x": 248,
+              "y": 1175.5
+            }
+          }
+        },
+        {
+          "id": "e-worker-mcp",
+          "source": "worker",
+          "target": "mcp",
+          "kind": "request",
+          "label": "MCP 工具/资源调用",
+          "evidence": "source",
+          "site": {
+            "file": "packages/base/src/mcp/connect.ts",
+            "lineStart": 262,
+            "lineEnd": 264,
+            "symbol": "Client"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1273,
+                "y": 861.5
+              },
+              {
+                "x": 1404,
+                "y": 861.5
+              },
+              {
+                "x": 1404,
+                "y": 1612.25
+              }
+            ],
+            "labelAt": {
+              "x": 1404,
+              "y": 1231.25
+            }
+          }
+        }
+      ],
+      "executions": []
+    },
+    {
+      "id": "request-flow",
+      "title": "一次对话请求：从提示到审批与落账",
+      "type": "sequence",
+      "meta": {
+        "title": "一次对话请求：从提示到审批与落账",
+        "viewId": "request-flow",
+        "diagramType": "sequence",
+        "sourceRef": "agnes-harness 源码（SDK → daemon → worker/Host → Core → 模型）",
+        "locale": "zh-CN",
+        "scope": "本图回答：一次 session/prompt 如何经 SDK、daemon、worker/Host 到 Core 与模型，并在需要时暂停等待审批后落账；排除重连、失败重试与多客户端并发。",
+        "notes": [
+          "工具审批只在需要时进入 opt 分支；答案经 decision/state 持久化。",
+          "模型调用经 Host 提供的 provider 端口，由 @agnes/ai 适配器访问网络。",
+          "Worker/Host 合并为一条生命线：Host 在 worker 进程内装配。"
+        ],
+        "sourceFiles": {
+          "packages/ai/src/adapters/pi/index.ts": "113e05940d496abb9316d93b85a6e04c045ebb47",
+          "packages/core/src/kernel.ts": "2d8eda84cc4071ef3fa8af11b7573d517d408cf3",
+          "packages/core/src/loop/ports.ts": "ef076869919c5a67de2976e3a1dbc4f6d1a1c3da",
+          "packages/core/src/step/decision-delivery.ts": "38f0bd7b50b8bd82dd9864a1eceb49f406bcc71f",
+          "packages/daemon-rpc/src/local/prompter.ts": "8ec3b80a05bfdf44bf6b84d5efa642e88ab7bde7",
+          "packages/daemon/src/supervisor/runtime.ts": "3f9ccf6bc558cee2f504ce6cbec21d52c94c3c75",
+          "packages/daemon/src/supervisor/worker-link.ts": "25aeaa9c52a400e575aa31a51d9caf0b19a2b8a8",
+          "packages/host-infrastructure/src/adapters/storage-sqlite.ts": "6820815f91c8c2cc7e38c89faaa2533de726e744",
+          "packages/host/src/runtime/lifecycle/host.ts": "81af82563c1e66b73a2b40f6e2c8078b74e48ec2",
+          "packages/sdk/src/client.ts": "b55ebaa16752ef8a985d757dd690c3be0da854ac",
+          "packages/sdk/src/session.ts": "8bf4a84f5ca3cde46305c5469d09c2e0d210b82c",
+          "packages/web/src/app/session-controller.ts": "46fe4528949cdb28358bc7abb116e2dd9dae66d3",
+          "packages/web/src/app/submission-controller.ts": "ed8288c9d9d33f2d6a1775efcb6d9087b3970100",
+          "packages/worker-runtime/src/main.ts": "010370cdd2798c337b2ef4a1d2628ffb1eac34b4"
+        },
+        "sourceCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f"
+      },
+      "layout": {
+        "strategy": "sequence-0",
+        "version": "templates-v4-clearance-compact-elkjs-0.11.0"
+      },
+      "groups": [
+        {
+          "id": "approval",
+          "label": "需要人工审批",
+          "kind": "opt",
+          "operands": [
+            {
+              "id": "approval-yes",
+              "guard": "工具调用进入 awaiting_approval",
+              "edgeIds": [
+                "m9",
+                "m10",
+                "m11",
+                "m12",
+                "m13",
+                "m14",
+                "m15",
+                "m16"
+              ]
+            }
+          ],
+          "position": {
+            "x": 32,
+            "y": 634
+          },
+          "size": {
+            "width": 1779,
+            "height": 550
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "client",
+          "label": "客户端（Web · CLI）",
+          "kind": "actor",
+          "module": "clients",
+          "subtitle": "提交提示并处理审批交互",
+          "size": {
+            "width": 280,
+            "height": 1396
+          },
+          "position": {
+            "x": 181,
+            "y": 48
+          }
+        },
+        {
+          "id": "sdk",
+          "label": "@agnes/sdk",
+          "kind": "service",
+          "module": "protocol",
+          "subtitle": "session/prompt 客户端",
+          "source": {
+            "file": "packages/sdk/src/session.ts",
+            "lineStart": 815,
+            "lineEnd": 817,
+            "kind": "source"
+          },
+          "size": {
+            "width": 248,
+            "height": 1396
+          },
+          "position": {
+            "x": 538,
+            "y": 48
+          }
+        },
+        {
+          "id": "daemon",
+          "label": "Daemon / App Server",
+          "kind": "service",
+          "module": "daemon",
+          "subtitle": "会话目录、控制面与审批路由",
+          "source": {
+            "file": "packages/daemon/src/supervisor/runtime.ts",
+            "lineStart": 61,
+            "lineEnd": 79,
+            "symbol": "startSupervisor",
+            "kind": "source"
+          },
+          "size": {
+            "width": 280,
+            "height": 1396
+          },
+          "position": {
+            "x": 917,
+            "y": 48
+          }
+        },
+        {
+          "id": "worker",
+          "label": "Worker / Host",
+          "kind": "service",
+          "module": "worker",
+          "subtitle": "执行环境与 Host 装配",
+          "source": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 141,
+            "lineEnd": 150,
+            "symbol": "runWorker",
+            "kind": "source"
+          },
+          "size": {
+            "width": 225,
+            "height": 1396
+          },
+          "position": {
+            "x": 1323.5,
+            "y": 48
+          }
+        },
+        {
+          "id": "core",
+          "label": "Core Kernel",
+          "kind": "service",
+          "module": "core",
+          "subtitle": "执行状态机、授权与账本",
+          "source": {
+            "file": "packages/core/src/kernel.ts",
+            "lineStart": 336,
+            "lineEnd": 360,
+            "symbol": "Kernel",
+            "kind": "source"
+          },
+          "size": {
+            "width": 231,
+            "height": 1396
+          },
+          "position": {
+            "x": 1631.5,
+            "y": 48
+          }
+        },
+        {
+          "id": "ai",
+          "label": "模型适配器 (@agnes/ai)",
+          "kind": "service",
+          "module": "ai",
+          "subtitle": "Provider 端口与流式解析",
+          "source": {
+            "file": "packages/ai/src/adapters/pi/index.ts",
+            "lineStart": 221,
+            "lineEnd": 245,
+            "symbol": "PiAdapter",
+            "kind": "source"
+          },
+          "size": {
+            "width": 280,
+            "height": 1396
+          },
+          "position": {
+            "x": 1937,
+            "y": 48
+          }
+        },
+        {
+          "id": "model",
+          "label": "模型服务 API",
+          "kind": "external",
+          "subtitle": "外部推理端点",
+          "size": {
+            "width": 189,
+            "height": 1396
+          },
+          "position": {
+            "x": 2314.5,
+            "y": 48
+          }
+        },
+        {
+          "id": "storage",
+          "label": "AGH_HOME 账本",
+          "kind": "database",
+          "module": "storage",
+          "subtitle": "事件与状态持久化",
+          "source": {
+            "file": "packages/host-infrastructure/src/adapters/storage-sqlite.ts",
+            "lineStart": 295,
+            "lineEnd": 310,
+            "symbol": "createSqliteStorage",
+            "kind": "source"
+          },
+          "size": {
+            "width": 234,
+            "height": 1396
+          },
+          "position": {
+            "x": 2551.5,
+            "y": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "m1",
+          "source": "client",
+          "target": "sdk",
+          "kind": "sync",
+          "label": "session.prompt(content)",
+          "order": 1,
+          "evidence": "source",
+          "site": {
+            "file": "packages/web/src/app/submission-controller.ts",
+            "lineStart": 438,
+            "lineEnd": 443,
+            "symbol": "prompt"
+          },
+          "route": {
+            "messageY": 238
+          }
+        },
+        {
+          "id": "m2",
+          "source": "sdk",
+          "target": "daemon",
+          "kind": "sync",
+          "label": "session/prompt",
+          "order": 2,
+          "evidence": "source",
+          "site": {
+            "file": "packages/sdk/src/session.ts",
+            "lineStart": 815,
+            "lineEnd": 817
+          },
+          "route": {
+            "messageY": 292
+          }
+        },
+        {
+          "id": "m3",
+          "source": "daemon",
+          "target": "worker",
+          "kind": "sync",
+          "label": "worker frame（会话命令）",
+          "order": 3,
+          "evidence": "source",
+          "site": {
+            "file": "packages/daemon/src/supervisor/worker-link.ts",
+            "lineStart": 429,
+            "lineEnd": 432,
+            "symbol": "encodeFrame"
+          },
+          "route": {
+            "messageY": 346
+          }
+        },
+        {
+          "id": "m4",
+          "source": "worker",
+          "target": "core",
+          "kind": "sync",
+          "label": "Host openSession",
+          "order": 4,
+          "evidence": "source",
+          "site": {
+            "file": "packages/host/src/runtime/lifecycle/host.ts",
+            "lineStart": 690,
+            "lineEnd": 694,
+            "symbol": "openSession"
+          },
+          "route": {
+            "messageY": 400
+          }
+        },
+        {
+          "id": "m5",
+          "source": "core",
+          "target": "ai",
+          "kind": "sync",
+          "label": "provider.stream(wire)",
+          "order": 5,
+          "evidence": "source",
+          "site": {
+            "file": "packages/core/src/loop/ports.ts",
+            "lineStart": 267,
+            "lineEnd": 270,
+            "symbol": "stream"
+          },
+          "route": {
+            "messageY": 454
+          }
+        },
+        {
+          "id": "m6",
+          "source": "ai",
+          "target": "model",
+          "kind": "sync",
+          "label": "network.fetch(request)",
+          "order": 6,
+          "evidence": "source",
+          "site": {
+            "file": "packages/ai/src/adapters/pi/index.ts",
+            "lineStart": 505,
+            "lineEnd": 509,
+            "symbol": "fetch"
+          },
+          "route": {
+            "messageY": 508
+          }
+        },
+        {
+          "id": "m7",
+          "source": "model",
+          "target": "ai",
+          "kind": "return",
+          "label": "SSE / JSON 增量",
+          "order": 7,
+          "replyTo": "m6",
+          "evidence": "source",
+          "route": {
+            "messageY": 562
+          }
+        },
+        {
+          "id": "m8",
+          "source": "ai",
+          "target": "core",
+          "kind": "return",
+          "label": "WireEvent 流",
+          "order": 8,
+          "replyTo": "m5",
+          "evidence": "source",
+          "route": {
+            "messageY": 616
+          }
+        },
+        {
+          "id": "m9",
+          "source": "core",
+          "target": "worker",
+          "kind": "sync",
+          "label": "approvalAsk(request)",
+          "order": 9,
+          "evidence": "source",
+          "site": {
+            "file": "packages/core/src/step/decision-delivery.ts",
+            "lineStart": 18,
+            "lineEnd": 24,
+            "symbol": "approvalAsk"
+          },
+          "route": {
+            "messageY": 760
+          }
+        },
+        {
+          "id": "m10",
+          "source": "worker",
+          "target": "daemon",
+          "kind": "sync",
+          "label": "prompter.ask",
+          "order": 10,
+          "evidence": "source",
+          "site": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 214,
+            "lineEnd": 218,
+            "symbol": "ask"
+          },
+          "route": {
+            "messageY": 814
+          }
+        },
+        {
+          "id": "m11",
+          "source": "daemon",
+          "target": "sdk",
+          "kind": "sync",
+          "label": "session/request_permission",
+          "order": 11,
+          "evidence": "source",
+          "site": {
+            "file": "packages/daemon-rpc/src/local/prompter.ts",
+            "lineStart": 281,
+            "lineEnd": 285,
+            "symbol": "request"
+          },
+          "route": {
+            "messageY": 868
+          }
+        },
+        {
+          "id": "m12",
+          "source": "sdk",
+          "target": "client",
+          "kind": "async",
+          "label": "permission 请求",
+          "order": 12,
+          "evidence": "source",
+          "site": {
+            "file": "packages/sdk/src/client.ts",
+            "lineStart": 216,
+            "lineEnd": 220,
+            "symbol": "validateMethod"
+          },
+          "route": {
+            "messageY": 922
+          }
+        },
+        {
+          "id": "m13",
+          "source": "client",
+          "target": "sdk",
+          "kind": "async",
+          "label": "permission 应答",
+          "order": 13,
+          "evidence": "source",
+          "site": {
+            "file": "packages/web/src/app/session-controller.ts",
+            "lineStart": 137,
+            "lineEnd": 146,
+            "symbol": "permission"
+          },
+          "route": {
+            "messageY": 976
+          }
+        },
+        {
+          "id": "m14",
+          "source": "sdk",
+          "target": "daemon",
+          "kind": "return",
+          "label": "RequestPermissionResponse",
+          "order": 14,
+          "replyTo": "m11",
+          "evidence": "source",
+          "route": {
+            "messageY": 1030
+          }
+        },
+        {
+          "id": "m15",
+          "source": "daemon",
+          "target": "worker",
+          "kind": "return",
+          "label": "审批答案",
+          "order": 15,
+          "replyTo": "m10",
+          "evidence": "source",
+          "route": {
+            "messageY": 1084
+          }
+        },
+        {
+          "id": "m16",
+          "source": "worker",
+          "target": "core",
+          "kind": "return",
+          "label": "ApprovalAnswer",
+          "order": 16,
+          "replyTo": "m9",
+          "evidence": "source",
+          "route": {
+            "messageY": 1138
+          }
+        },
+        {
+          "id": "m17",
+          "source": "core",
+          "target": "storage",
+          "kind": "async",
+          "label": "commit(事件行)",
+          "order": 17,
+          "evidence": "source",
+          "site": {
+            "file": "packages/core/src/loop/ports.ts",
+            "lineStart": 270,
+            "lineEnd": 275,
+            "symbol": "commit"
+          },
+          "route": {
+            "messageY": 1232
+          }
+        },
+        {
+          "id": "m18",
+          "source": "worker",
+          "target": "daemon",
+          "kind": "return",
+          "label": "prompt 结果（stopReason）",
+          "order": 18,
+          "replyTo": "m3",
+          "evidence": "source",
+          "route": {
+            "messageY": 1286
+          }
+        },
+        {
+          "id": "m19",
+          "source": "daemon",
+          "target": "sdk",
+          "kind": "return",
+          "label": "TurnResult",
+          "order": 19,
+          "replyTo": "m2",
+          "evidence": "source",
+          "route": {
+            "messageY": 1340
+          }
+        },
+        {
+          "id": "m20",
+          "source": "sdk",
+          "target": "client",
+          "kind": "return",
+          "label": "结果与事件",
+          "order": 20,
+          "replyTo": "m1",
+          "evidence": "source",
+          "route": {
+            "messageY": 1394
+          }
+        }
+      ],
+      "executions": [
+        {
+          "id": "x-sdk",
+          "participantId": "sdk",
+          "start": {
+            "edgeId": "m1",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m20",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-daemon",
+          "participantId": "daemon",
+          "start": {
+            "edgeId": "m2",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m19",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-worker",
+          "participantId": "worker",
+          "start": {
+            "edgeId": "m3",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m18",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-core",
+          "participantId": "core",
+          "start": {
+            "edgeId": "m4",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m17",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-ai",
+          "participantId": "ai",
+          "start": {
+            "edgeId": "m5",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m8",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-model",
+          "participantId": "model",
+          "start": {
+            "edgeId": "m6",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m7",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-appr-worker",
+          "participantId": "worker",
+          "parentId": "x-worker",
+          "start": {
+            "edgeId": "m9",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m16",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-appr-daemon",
+          "participantId": "daemon",
+          "parentId": "x-daemon",
+          "start": {
+            "edgeId": "m10",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m15",
+            "at": "send"
+          }
+        },
+        {
+          "id": "x-appr-sdk",
+          "participantId": "sdk",
+          "parentId": "x-sdk",
+          "start": {
+            "edgeId": "m11",
+            "at": "receive"
+          },
+          "end": {
+            "edgeId": "m14",
+            "at": "send"
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-lifecycle",
+      "title": "会话 turn 生命周期",
+      "type": "state",
+      "meta": {
+        "title": "会话 turn 生命周期",
+        "viewId": "session-lifecycle",
+        "diagramType": "state",
+        "sourceRef": "agnes-harness Core 账本投影（packages/core-ledger/src/project/turns.ts）",
+        "locale": "zh-CN",
+        "scope": "本图回答：一个会话 turn 如何开始、等待审批、恢复并结束；多 turn 累积与 fork 不在本图。",
+        "notes": [
+          "状态取 UI turn 投影值：running / waiting / completed / cancelled / failed。",
+          "会话打开与历史校验阶段不在本图；它们发生在首个 turn 之前。",
+          "等待中的答案会随未知结果被消费并继续本 turn；迟到的答案重开该 turn。"
+        ],
+        "sourceFiles": {
+          "packages/core-ledger/src/project/turns.ts": "e3b66db31e88668158cea978d25c787a8770db31"
+        },
+        "sourceCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f"
+      },
+      "layout": {
+        "direction": "down",
+        "version": "templates-v4-clearance-compact-elkjs-0.11.0",
+        "strategy": "template-lifecycle-branches-0"
+      },
+      "groups": [],
+      "nodes": [
+        {
+          "id": "initial",
+          "label": "收到 prompt",
+          "kind": "initial",
+          "size": {
+            "width": 28,
+            "height": 28
+          },
+          "position": {
+            "x": 818,
+            "y": 358
+          }
+        },
+        {
+          "id": "running",
+          "label": "running（执行中）",
+          "kind": "state",
+          "module": "core",
+          "tags": [
+            "core"
+          ],
+          "facts": [
+            "模型步进与工具调用在本状态推进"
+          ],
+          "source": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 172,
+            "lineEnd": 173,
+            "symbol": "running",
+            "kind": "source"
+          },
+          "size": {
+            "width": 267,
+            "height": 100
+          },
+          "position": {
+            "x": 698.5,
+            "y": 466
+          }
+        },
+        {
+          "id": "waiting",
+          "label": "waiting（等待审批）",
+          "kind": "state",
+          "module": "core",
+          "facts": [
+            "parked 持久化 decision/state；答案到达后以 approval-resume 继续，不重放调用",
+            "调用仍在等待时，答案与未知结果一并消费"
+          ],
+          "source": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 27,
+            "lineEnd": 27,
+            "symbol": "waiting",
+            "kind": "source"
+          },
+          "size": {
+            "width": 300,
+            "height": 100
+          },
+          "position": {
+            "x": 1006,
+            "y": 668
+          }
+        },
+        {
+          "id": "completed",
+          "label": "completed（完成）",
+          "kind": "state",
+          "module": "core",
+          "facts": [
+            "同一会话的下一次输入开启新 turn"
+          ],
+          "source": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 25,
+            "lineEnd": 25,
+            "symbol": "completed",
+            "kind": "source"
+          },
+          "size": {
+            "width": 280,
+            "height": 100
+          },
+          "position": {
+            "x": 358,
+            "y": 668
+          }
+        },
+        {
+          "id": "cancelled",
+          "label": "cancelled（中断）",
+          "kind": "state",
+          "module": "core",
+          "facts": [
+            "停止请求、进程退出与审批过期是不同事件"
+          ],
+          "source": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 26,
+            "lineEnd": 26,
+            "symbol": "cancelled",
+            "kind": "source"
+          },
+          "size": {
+            "width": 270,
+            "height": 100
+          },
+          "position": {
+            "x": 697,
+            "y": 870
+          }
+        },
+        {
+          "id": "failed",
+          "label": "failed（失败）",
+          "kind": "state",
+          "module": "core",
+          "tags": [
+            "failure"
+          ],
+          "facts": [
+            "未知外部结果需人工对账，不自动重发"
+          ],
+          "source": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 28,
+            "lineEnd": 28,
+            "symbol": "failed",
+            "kind": "source"
+          },
+          "size": {
+            "width": 240,
+            "height": 100
+          },
+          "position": {
+            "x": 702,
+            "y": 668
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "t1",
+          "source": "initial",
+          "target": "running",
+          "kind": "transition",
+          "label": "prompt",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 172,
+            "lineEnd": 172,
+            "symbol": "running"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 832,
+                "y": 396
+              },
+              {
+                "x": 832,
+                "y": 454
+              }
+            ],
+            "labelAt": {
+              "x": 832,
+              "y": 425
+            }
+          }
+        },
+        {
+          "id": "t2",
+          "source": "running",
+          "target": "waiting",
+          "kind": "transition",
+          "label": "需要人工决策",
+          "guard": "call.status = awaiting_approval",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 315,
+            "lineEnd": 315,
+            "symbol": "waiting"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 977.5,
+                "y": 492
+              },
+              {
+                "x": 1132,
+                "y": 492
+              },
+              {
+                "x": 1132,
+                "y": 656
+              }
+            ],
+            "labelAt": {
+              "x": 1132,
+              "y": 580
+            }
+          }
+        },
+        {
+          "id": "t3",
+          "source": "waiting",
+          "target": "running",
+          "kind": "transition",
+          "label": "decision 已应答",
+          "guard": "答案到达",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 316,
+            "lineEnd": 316,
+            "symbol": "running"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1318,
+                "y": 688
+              },
+              {
+                "x": 1318,
+                "y": 454
+              },
+              {
+                "x": 945.5,
+                "y": 454
+              }
+            ],
+            "labelAt": {
+              "x": 1131.75,
+              "y": 454
+            }
+          }
+        },
+        {
+          "id": "t4",
+          "source": "running",
+          "target": "completed",
+          "kind": "transition",
+          "label": "turn 结束",
+          "guard": "reason = completed",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 25,
+            "lineEnd": 25,
+            "symbol": "completed"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 686.5,
+                "y": 546
+              },
+              {
+                "x": 570,
+                "y": 546
+              },
+              {
+                "x": 570,
+                "y": 656
+              }
+            ],
+            "labelAt": {
+              "x": 570,
+              "y": 607
+            }
+          }
+        },
+        {
+          "id": "t5",
+          "source": "running",
+          "target": "cancelled",
+          "kind": "transition",
+          "label": "停止 / 中断",
+          "guard": "reason = aborted | interrupted",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 26,
+            "lineEnd": 26,
+            "symbol": "cancelled"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 977.5,
+                "y": 516
+              },
+              {
+                "x": 977.5,
+                "y": 718
+              },
+              {
+                "x": 979,
+                "y": 718
+              },
+              {
+                "x": 979,
+                "y": 920
+              }
+            ],
+            "labelAt": {
+              "x": 979,
+              "y": 819
+            }
+          }
+        },
+        {
+          "id": "t6",
+          "source": "running",
+          "target": "failed",
+          "kind": "transition",
+          "label": "turn 失败",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 28,
+            "lineEnd": 28,
+            "symbol": "failed"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 796,
+                "y": 578
+              },
+              {
+                "x": 796,
+                "y": 656
+              }
+            ],
+            "labelAt": {
+              "x": 796,
+              "y": 617
+            }
+          }
+        },
+        {
+          "id": "t7",
+          "source": "waiting",
+          "target": "cancelled",
+          "kind": "transition",
+          "label": "等待中被停止",
+          "evidence": "source",
+          "site": {
+            "file": "packages/core-ledger/src/project/turns.ts",
+            "lineStart": 216,
+            "lineEnd": 216,
+            "symbol": "statusFor"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1132,
+                "y": 780
+              },
+              {
+                "x": 1132,
+                "y": 944
+              },
+              {
+                "x": 979,
+                "y": 944
+              }
+            ],
+            "labelAt": {
+              "x": 1049.5,
+              "y": 944
+            }
+          }
+        }
+      ],
+      "executions": []
+    },
+    {
+      "id": "runtime-placement",
+      "title": "本地部署与运行位置",
+      "type": "deployment",
+      "meta": {
+        "title": "本地部署与运行位置",
+        "viewId": "runtime-placement",
+        "diagramType": "deployment",
+        "sourceRef": "agnes-harness 运行时源码与 docs/develop/architecture.md",
+        "locale": "zh-CN",
+        "scope": "本图回答：单个 AGH_HOME 本地部署有哪些进程、数据与外部端点；远程 WSS 与 cloud workbench 不在本图。",
+        "notes": [
+          "仓库不含容器或编排清单；部署单元依据运行时源码与文档，未验证目标机器配置。",
+          "远程 WSS 与 cloud workbench 属预置路径，本图不展开。",
+          "同一 AGH_HOME 只允许一个 agnesd 实例；worker 由该实例池化拉起。"
+        ],
+        "sourceFiles": {
+          "packages/ai/src/adapters/pi/index.ts": "113e05940d496abb9316d93b85a6e04c045ebb47",
+          "packages/base/src/mcp/connect.ts": "c50501d7d1d641e1156707ea9b6af8a7f3399210",
+          "packages/daemon/src/supervisor/runtime.ts": "3f9ccf6bc558cee2f504ce6cbec21d52c94c3c75",
+          "packages/host-infrastructure/src/adapters/storage-sqlite.ts": "6820815f91c8c2cc7e38c89faaa2533de726e744",
+          "packages/package-manager/src/runtime-snapshots-generations.ts": "763d999ac1a3be64e3fe89c561708d9494cdb6b9",
+          "packages/web-server/src/server.ts": "25f0a87733571e0cfceec153f2b61161acd396da",
+          "packages/worker-runtime/src/main.ts": "010370cdd2798c337b2ef4a1d2628ffb1eac34b4"
+        },
+        "sourceCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f"
+      },
+      "layout": {
+        "direction": "down",
+        "version": "templates-v4-clearance-compact-elkjs-0.11.0",
+        "strategy": "template-runtime-tiers-1"
+      },
+      "groups": [
+        {
+          "id": "workstation",
+          "label": "用户工作站（AGH_HOME）",
+          "kind": "host",
+          "size": {
+            "width": 813,
+            "height": 589.5
+          },
+          "position": {
+            "x": 308,
+            "y": 628
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "client",
+          "label": "浏览器 / 终端",
+          "kind": "device",
+          "module": "clients",
+          "subtitle": "Web 工作台与 CLI/TUI",
+          "facts": [
+            "浏览器加载同源 Web 工作台",
+            "CLI/TUI 经 @agnes/sdk 连接 daemon"
+          ],
+          "size": {
+            "width": 320,
+            "height": 82
+          },
+          "position": {
+            "x": 308,
+            "y": 468
+          }
+        },
+        {
+          "id": "web-server",
+          "label": "Local Web server",
+          "kind": "container",
+          "module": "web",
+          "groupId": "workstation",
+          "subtitle": "静态资源与同源 HTTP",
+          "facts": [
+            "管理请求经 Node SDK 转 daemon"
+          ],
+          "source": {
+            "file": "packages/web-server/src/server.ts",
+            "lineStart": 67,
+            "lineEnd": 80,
+            "symbol": "createWebServer",
+            "kind": "source"
+          },
+          "size": {
+            "width": 360,
+            "height": 108
+          },
+          "position": {
+            "x": 332,
+            "y": 686
+          }
+        },
+        {
+          "id": "daemon",
+          "label": "agnesd（每 home 单实例）",
+          "kind": "container",
+          "module": "daemon",
+          "groupId": "workstation",
+          "subtitle": "控制面与会话目录",
+          "facts": [
+            "owner lock 保证单实例",
+            "打开 sessions.db 与包表"
+          ],
+          "source": {
+            "file": "packages/daemon/src/supervisor/runtime.ts",
+            "lineStart": 186,
+            "lineEnd": 220,
+            "symbol": "startProductionSupervisor",
+            "kind": "source"
+          },
+          "size": {
+            "width": 360,
+            "height": 134
+          },
+          "position": {
+            "x": 332,
+            "y": 872.75
+          }
+        },
+        {
+          "id": "workers",
+          "label": "Worker 进程池",
+          "kind": "container",
+          "module": "worker",
+          "groupId": "workstation",
+          "subtitle": "每代际 Host 与插件的执行容器",
+          "facts": [
+            "私有套接字回连 daemon",
+            "会话与资源服务 worker 分型"
+          ],
+          "source": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 141,
+            "lineEnd": 158,
+            "symbol": "runWorker",
+            "kind": "source"
+          },
+          "size": {
+            "width": 333,
+            "height": 108
+          },
+          "position": {
+            "x": 764,
+            "y": 686
+          }
+        },
+        {
+          "id": "home",
+          "label": "AGH_HOME 数据",
+          "kind": "database",
+          "module": "storage",
+          "groupId": "workstation",
+          "subtitle": "会话事实、插件代际与资源状态",
+          "facts": [
+            "sessions.db 与 tables/",
+            "profiles/ 下 .runtime-generations",
+            "Skills 与资源治理状态"
+          ],
+          "source": {
+            "file": "packages/host-infrastructure/src/adapters/storage-sqlite.ts",
+            "lineStart": 295,
+            "lineEnd": 310,
+            "symbol": "createSqliteStorage",
+            "kind": "source"
+          },
+          "size": {
+            "width": 360,
+            "height": 108
+          },
+          "position": {
+            "x": 332,
+            "y": 1085.5
+          }
+        },
+        {
+          "id": "model",
+          "label": "模型服务 API",
+          "kind": "external",
+          "subtitle": "HTTPS 出站推理端点",
+          "facts": [
+            "Agnes/OpenAI 兼容或订阅网关"
+          ],
+          "size": {
+            "width": 331,
+            "height": 82
+          },
+          "position": {
+            "x": 1193,
+            "y": 308
+          }
+        },
+        {
+          "id": "mcp",
+          "label": "MCP 服务器",
+          "kind": "external",
+          "subtitle": "外部工具与资源提供方",
+          "facts": [
+            "stdio 子进程 / Streamable HTTP / 旧版 SSE"
+          ],
+          "size": {
+            "width": 310,
+            "height": 82
+          },
+          "position": {
+            "x": 308,
+            "y": 308
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "d1",
+          "source": "client",
+          "target": "web-server",
+          "kind": "network",
+          "label": "HTTP 同源",
+          "evidence": "document",
+          "route": {
+            "via": [
+              {
+                "x": 542.4,
+                "y": 562
+              },
+              {
+                "x": 608,
+                "y": 562
+              },
+              {
+                "x": 608,
+                "y": 674
+              }
+            ],
+            "labelAt": {
+              "x": 608,
+              "y": 612.99
+            }
+          }
+        },
+        {
+          "id": "d2",
+          "source": "client",
+          "target": "daemon",
+          "kind": "network",
+          "label": "WebSocket agnes-v1",
+          "evidence": "document",
+          "route": {
+            "via": [
+              {
+                "x": 284,
+                "y": 530
+              },
+              {
+                "x": 284,
+                "y": 892.75
+              }
+            ],
+            "labelAt": {
+              "x": 284,
+              "y": 612.99
+            }
+          }
+        },
+        {
+          "id": "d3",
+          "source": "web-server",
+          "target": "daemon",
+          "kind": "network",
+          "label": "Node SDK 本地连接",
+          "evidence": "document",
+          "route": {
+            "via": [
+              {
+                "x": 524,
+                "y": 806
+              },
+              {
+                "x": 524,
+                "y": 861.5
+              }
+            ],
+            "labelAt": {
+              "x": 524,
+              "y": 833.75
+            }
+          }
+        },
+        {
+          "id": "d4",
+          "source": "workers",
+          "target": "daemon",
+          "kind": "network",
+          "label": "私有 worker 套接字 + token",
+          "evidence": "config",
+          "site": {
+            "file": "packages/worker-runtime/src/main.ts",
+            "lineStart": 151,
+            "lineEnd": 153,
+            "symbol": "AGNES_SUPERVISOR_SOCKET"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 784,
+                "y": 806
+              },
+              {
+                "x": 784,
+                "y": 892.75
+              },
+              {
+                "x": 704,
+                "y": 892.75
+              }
+            ],
+            "labelAt": {
+              "x": 784,
+              "y": 833.74
+            }
+          }
+        },
+        {
+          "id": "d5",
+          "source": "daemon",
+          "target": "home",
+          "kind": "depends",
+          "label": "sessions.db / tables",
+          "evidence": "config",
+          "site": {
+            "file": "packages/daemon/src/supervisor/runtime.ts",
+            "lineStart": 216,
+            "lineEnd": 220,
+            "symbol": "createSqliteStorage"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 524,
+                "y": 1018.75
+              },
+              {
+                "x": 524,
+                "y": 1075.5
+              }
+            ],
+            "labelAt": {
+              "x": 524,
+              "y": 1046.49
+            }
+          }
+        },
+        {
+          "id": "d6",
+          "source": "workers",
+          "target": "home",
+          "kind": "depends",
+          "label": "代际归档与缓存",
+          "evidence": "config",
+          "site": {
+            "file": "packages/package-manager/src/runtime-snapshots-generations.ts",
+            "lineStart": 160,
+            "lineEnd": 164,
+            "symbol": "join"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 930.5,
+                "y": 806
+              },
+              {
+                "x": 930.5,
+                "y": 1107.5
+              },
+              {
+                "x": 693,
+                "y": 1107.5
+              }
+            ],
+            "labelAt": {
+              "x": 930.5,
+              "y": 950.75
+            }
+          }
+        },
+        {
+          "id": "d7",
+          "source": "workers",
+          "target": "model",
+          "kind": "network",
+          "label": "HTTPS",
+          "evidence": "source",
+          "site": {
+            "file": "packages/ai/src/adapters/pi/index.ts",
+            "lineStart": 505,
+            "lineEnd": 509,
+            "symbol": "fetch"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 1109,
+                "y": 706
+              },
+              {
+                "x": 1213,
+                "y": 706
+              },
+              {
+                "x": 1213,
+                "y": 391.9667673716012
+              }
+            ],
+            "labelAt": {
+              "x": 1213,
+              "y": 542.9833836858006
+            }
+          }
+        },
+        {
+          "id": "d8",
+          "source": "workers",
+          "target": "mcp",
+          "kind": "network",
+          "label": "stdio / HTTP",
+          "evidence": "source",
+          "site": {
+            "file": "packages/base/src/mcp/connect.ts",
+            "lineStart": 365,
+            "lineEnd": 370,
+            "symbol": "StdioClientTransport"
+          },
+          "route": {
+            "via": [
+              {
+                "x": 784,
+                "y": 674
+              },
+              {
+                "x": 784,
+                "y": 370
+              },
+              {
+                "x": 619,
+                "y": 370
+              }
+            ],
+            "labelAt": {
+              "x": 784,
+              "y": 528
+            }
+          }
+        }
+      ],
+      "executions": []
+    }
+  ]
+}
