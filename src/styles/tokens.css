@@ -1,89 +1,86 @@
 :root {
-  --site-bg: #f4f1e8;
-  --site-fg: #171b21;
-  --site-accent: #4f5bd5;
-  --site-on-accent: #ffffff;
-  --site-surface: #fbf9f3;
-  --site-muted: #4c5360;
-  --site-border: #d5cdbc;
-  --site-font: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --site-radius: 12px;
+  color-scheme: light;
+
+  --paper: #f5eddb;
+  --paper-deep: #ede3c4;
+  --paper-card: #fffdf8;
+  --paper-pure: #ffffff;
+  --ink: #1c1c1c;
+  --ink-soft: #57544e;
+  --ink-faint: #6f6a5f;
+  --line: #d8ceb6;
+  --line-soft: #e7dfcb;
+
+  --brand: #fac94a;
+  --brand-deep: #f5c033;
+  --accent: #c0481e;
+  --accent-deep: #9a3010;
+  --accent-warm: #e0561f;
+  --accent-wash: #fbe6c7;
+  --chart-blue: #3e6b8f;
+  --chart-green: #5b7a4a;
+
+  --font-display: "AlimamaShuHeiTi", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --site-bg: var(--paper);
+  --site-fg: var(--ink);
+  --site-accent: var(--accent);
+  --site-on-accent: #fff8f0;
+  --site-surface: var(--paper-card);
+  --site-muted: var(--ink-faint);
+  --site-border: var(--line);
+  --site-font: var(--font-sans);
+  --site-radius: 10px;
   --site-space: 1;
   --site-type: 1;
   --site-motion: 1;
 
-  --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --ink: #171b21;
-  --ink-soft: #2f353e;
-  --muted: var(--site-muted);
-  --accent: var(--site-accent);
-  --accent-soft: rgba(79, 91, 213, 0.1);
-  --amber: #a95b24;
-  --amber-soft: rgba(169, 91, 36, 0.11);
-  --cyan: #1b6c78;
-  --cyan-soft: rgba(27, 108, 120, 0.1);
-  --red: #9c3838;
-  --red-soft: rgba(156, 56, 56, 0.1);
-  --green: #2b7049;
-  --green-soft: rgba(43, 112, 73, 0.1);
+  --mono: var(--font-mono);
+  --muted: var(--ink-faint);
+  --accent-soft: rgba(192, 72, 30, 0.1);
+  --amber: #b5721f;
+  --amber-soft: rgba(181, 114, 31, 0.12);
+  --cyan: var(--chart-blue);
+  --cyan-soft: rgba(62, 107, 143, 0.12);
+  --red: #a83f2a;
+  --red-soft: rgba(168, 63, 42, 0.1);
+  --green: #4f7a4a;
+  --green-soft: rgba(79, 122, 74, 0.12);
 
   --text-2xs: 11px;
   --text-xs: 12px;
   --text-sm: 13.5px;
   --text-base: 15px;
+  --text-prose: 17px;
   --text-md: 16px;
   --text-lg: 19px;
-  --text-xl: 24px;
-  --text-2xl: 30px;
-  --leading-body: 1.7;
-  --measure: 72ch;
+  --text-xl: 25px;
+  --text-2xl: 36px;
+  --leading-body: 1.75;
+  --leading-prose: 1.95;
+  --measure: 44em;
 
-  --panel-bg: rgba(251, 249, 243, 0.92);
-  --panel-bg-solid: #fbf9f3;
-  --panel-border: #d5cdbc;
-  --panel-shadow: 0 24px 60px -52px rgba(23, 27, 33, 0.42);
-  --chart-grid: rgba(23, 27, 33, 0.1);
-  --chart-axis: #4f5662;
-  --chart-hover: rgba(79, 91, 213, 0.07);
-  --grid-line: rgba(23, 27, 33, 0.06);
-  --glow: rgba(79, 91, 213, 0.16);
-  --selection: rgba(79, 91, 213, 0.22);
-}
+  --panel-bg: var(--paper-card);
+  --panel-bg-solid: var(--paper-pure);
+  --panel-border: var(--line);
+  --panel-shadow: 3px 3px 0 rgba(28, 28, 28, 0.08);
+  --chart-grid: rgba(28, 28, 28, 0.12);
+  --chart-axis: var(--ink-soft);
+  --chart-hover: rgba(250, 201, 74, 0.18);
+  --grid-line: rgba(28, 28, 28, 0.04);
+  --glow: transparent;
+  --selection: rgba(250, 201, 74, 0.45);
 
-:root.dark,
-html[data-theme="dark"] {
-  --site-bg: #0e131a;
-  --site-fg: #e7ebf2;
-  --site-accent: #8a93ff;
-  --site-on-accent: #0b0e14;
-  --site-surface: #151c25;
-  --site-muted: #b3bdcc;
-  --site-border: #33404f;
-  --site-font: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --site-radius: 12px;
+  --shadow-hard: 3px 3px 0 rgba(0, 0, 0, 0.3);
+  --shadow-hard-ink: 3px 3px 0 var(--ink);
+  --shadow-soft: 6px 6px 0 rgba(28, 28, 28, 0.06);
 
-  --ink: #e7ebf2;
-  --ink-soft: #d6dee9;
-  --muted: var(--site-muted);
-  --accent: #8a93ff;
-  --accent-soft: rgba(138, 147, 255, 0.14);
-  --amber: #e0a061;
-  --amber-soft: rgba(224, 160, 97, 0.13);
-  --cyan: #63c0cb;
-  --cyan-soft: rgba(99, 192, 203, 0.12);
-  --red: #e08585;
-  --red-soft: rgba(224, 133, 133, 0.12);
-  --green: #7fc39b;
-  --green-soft: rgba(127, 195, 155, 0.12);
-
-  --panel-bg: rgba(17, 24, 33, 0.92);
-  --panel-bg-solid: #111821;
-  --panel-border: #33404f;
-  --panel-shadow: 0 30px 70px -50px rgba(0, 0, 0, 0.85);
-  --chart-grid: rgba(231, 235, 242, 0.1);
-  --chart-axis: #a7b2c2;
-  --chart-hover: rgba(138, 147, 255, 0.08);
-  --grid-line: rgba(231, 235, 242, 0.05);
-  --glow: rgba(138, 147, 255, 0.2);
-  --selection: rgba(138, 147, 255, 0.28);
+  --header-h: 64px;
+  --sidebar-w: 272px;
+  --rail-w: 220px;
+  --content-w: 788px;
+  --course-max: 1360px;
 }

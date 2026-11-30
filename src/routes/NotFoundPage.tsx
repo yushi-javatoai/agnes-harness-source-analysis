@@ -7,10 +7,10 @@ export function NotFoundPage() {
       <Result
         status="404"
         title="404"
-        subTitle="这条路径不在当前架构图谱里。可以返回概览，或用 Ctrl/Cmd+K 搜索模块与源码路径。"
+        subTitle="这条路径不在当前课程地图里。可以返回课程首页，或用 Ctrl/Cmd+K 搜索模块与源码路径。"
         extra={
           <Link to="/">
-            <Button type="primary">返回概览</Button>
+            <Button type="primary">返回课程首页</Button>
           </Link>
         }
       />

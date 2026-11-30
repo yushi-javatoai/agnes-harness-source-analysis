@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Tag } from 'antd';
-import { ArrowRightOutlined, SearchOutlined } from '@ant-design/icons';
+import { Tag } from 'antd';
+import { ArrowRightOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -15,17 +15,27 @@ import {
 } from 'recharts';
 import { useDatasets } from '../data/client';
 import type { FlowData, FlowsResponse, Layer, LayersResponse, ModuleData, ModulesResponse, Overview } from '../data/types';
-import { CommitBadge, ErrorState, LayerTag, LoadingState, Monogram, SectionTitle } from '../components/ui';
-import { useThemeMode } from '../theme';
+import { CommitBadge, ErrorState, LayerTag, LoadingState, Monogram } from '../components/ui';
+import { LessonLayout } from '../components/course/LessonLayout';
+import { LessonHero } from '../components/course/LessonHero';
+import { Station } from '../components/course/Station';
+import { layerColor } from '../course';
 
 const NUMBER = new Intl.NumberFormat('zh-CN');
+
+const TOC = [
+  { id: 'layers', label: '01 · 系统剖面' },
+  { id: 'modules', label: '02 · 核心模块' },
+  { id: 'flows', label: '03 · 关键流程' },
+  { id: 'provenance', label: '04 · 数据与快照' },
+];
 
 function AnimatedNumber({ value }: { value: number }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (reduce || typeof document === 'undefined' || document.visibilityState !== 'visible') {
+    if (typeof document === 'undefined' || reduce || document.hidden || document.visibilityState !== 'visible') {
       setDisplay(value);
       return;
     }
@@ -65,8 +75,7 @@ function MetricValue({ value }: { value: number | string }) {
   return <span className="metric-card__text">{value}</span>;
 }
 
-export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const mode = useThemeMode();
+export function OverviewPage() {
   const { data, loading, error, reload } = useDatasets(['overview', 'layers', 'modules', 'flows']);
 
   const overview = data.overview as Overview | undefined;
@@ -81,65 +90,65 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
   }, [layers]);
 
   const layerData = useMemo(
-    () => (layers?.layers ?? []).map((layer) => ({ id: layer.id, name: layer.name, count: layer.packages.length, color: layer.color })),
+    () =>
+      (layers?.layers ?? []).map((layer, index) => ({
+        id: layer.id,
+        name: layer.name,
+        count: layer.packages.length,
+        color: layerColor(layer, index),
+      })),
     [layers],
   );
 
-  if (loading && !overview) return <LoadingState label="正在解剖 Agnes Harness" />;
+  if (loading && !overview) {
+    return (
+      <div className="lesson-state">
+        <LoadingState label="正在解剖 Agnes Harness" />
+      </div>
+    );
+  }
   if (error || !overview || !layers || !modules || !flows) {
-    return <ErrorState error={error ?? new Error('概览数据不完整')} onRetry={reload} />;
+    return (
+      <div className="lesson-state">
+        <ErrorState error={error ?? new Error('概览数据不完整')} onRetry={reload} />
+      </div>
+    );
   }
 
   return (
-    <div className="page overview-page">
-      <section className="overview-hero">
-        <div className="hero-copy">
-          <div className="eyebrow">AGH / SOURCE ANALYSIS · {overview.repo.sourceCommit?.slice(0, 8)}</div>
-          <h1>
-            从提示到落账，
-            <br />
-            一张可追溯的<span className="hero-accent">系统地图</span>
-          </h1>
-          <p className="hero-lede">{overview.description}</p>
-          <div className="hero-actions">
-            <Button type="primary" size="large" href="/architecture/">
-              打开架构图谱 <ArrowRightOutlined />
-            </Button>
-            <Button size="large" icon={<SearchOutlined />} onClick={onOpenSearch}>
-              搜索模块与路径
-            </Button>
-          </div>
-          <p className="hero-tagline">{overview.tagline}</p>
-          <div className="hero-provenance">
-            <CommitBadge commit={overview.repo.sourceCommit} label="source" />
-            <CommitBadge commit={overview.repo.graphCommit} label="graph" />
-            <Tag bordered={false}>{overview.status}</Tag>
-            <Tag bordered={false}>{overview.license}</Tag>
-          </div>
-        </div>
-
-        <aside className="hero-plate" aria-label="系统剖面">
-          <div className="hero-plate__head">
-            <span>SYSTEM SECTION</span>
-            <span>{layers.totalPackages} PACKAGES</span>
-          </div>
-          <div className="plate-rows">
-            {layerData.map((layer, index) => (
-              <div className="plate-row" key={layer.id}>
-                <span className="plate-row__index">{String(index + 1).padStart(2, '0')}</span>
-                <span className="plate-row__bar" style={{ background: layer.color }} />
-                <span className="plate-row__name">{layer.name}</span>
-                <span className="plate-row__count">{layer.count}</span>
-              </div>
-            ))}
-          </div>
-          <div className="hero-plate__foot">
-            <span>LLM 是大脑</span>
-            <span>Harness 是记忆</span>
-          </div>
-        </aside>
-      </section>
-
+    <LessonLayout
+      hero={
+        <LessonHero
+          kicker={
+            <>
+              <span className="lesson-chip">卷一 · 建立全貌</span>
+              <span className="lesson-chip lesson-chip--muted">第 01 讲</span>
+              <span>{overview.repo.sourceCommit?.slice(0, 8) ?? 'SNAPSHOT'}</span>
+            </>
+          }
+          title="系统一览：从提示到落账"
+          lede={overview.description}
+          meta={
+            <>
+              <CommitBadge commit={overview.repo.sourceCommit} label="source" />
+              <CommitBadge commit={overview.repo.graphCommit} label="graph" />
+              <Tag bordered={false}>{overview.status}</Tag>
+              <Tag bordered={false}>{overview.license}</Tag>
+            </>
+          }
+        />
+      }
+      toc={TOC}
+      facts={
+        <>
+          <div className="key-value"><span>包</span><span>{overview.counts.packages}</span></div>
+          <div className="key-value"><span>模块</span><span>{overview.counts.modules}</span></div>
+          <div className="key-value"><span>流程</span><span>{overview.counts.flows}</span></div>
+          <div className="key-value"><span>分层</span><span>{overview.counts.layers}</span></div>
+        </>
+      }
+      commit={overview.repo.sourceCommit}
+    >
       <section className="metric-strip" aria-label="关键指标">
         {overview.metrics.map((metric) => (
           <div className="metric-card" key={metric.key}>
@@ -152,12 +161,12 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
         ))}
       </section>
 
-      <section className="overview-section">
-        <SectionTitle
-          index="01"
-          title="系统剖面"
-          hint="包数量只是入口；分层说明谁拥有状态、谁提供接缝、谁只负责呈现。"
-        />
+      <Station
+        id="layers"
+        no="01"
+        title="系统剖面"
+        hint="包数量只是入口；分层说明谁拥有状态、谁提供接缝、谁只负责呈现。"
+      >
         <div className="layer-grid">
           <div className="layer-chart panel">
             <div className="panel-head">
@@ -167,35 +176,42 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
             <ResponsiveContainer width="100%" height={380}>
               <BarChart data={layerData} layout="vertical" margin={{ top: 6, right: 54, left: 8, bottom: 6 }}>
                 <CartesianGrid strokeDasharray="2 6" horizontal={false} stroke="var(--chart-grid)" />
-                <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--chart-axis)', fontSize: 12.5 }} axisLine={false} tickLine={false} />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fill: 'var(--chart-axis)', fontSize: 13.5 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={108}
-                  tick={{ fill: 'var(--chart-axis)', fontSize: 13 }}
+                  width={132}
+                  tick={{ fill: 'var(--chart-axis)', fontSize: 13.5 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   cursor={{ fill: 'var(--chart-hover)' }}
                   contentStyle={{
-                    background: 'var(--panel-bg-solid)',
-                    border: '1px solid var(--panel-border)',
+                    background: 'var(--paper-card)',
+                    border: '1px solid var(--ink)',
                     borderRadius: 8,
+                    boxShadow: '3px 3px 0 rgba(28,28,28,.18)',
                     fontSize: 13,
                   }}
                   formatter={(value) => [`${value} packages`, '数量']}
                 />
-                <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={18}>
+                <Bar dataKey="count" radius={[0, 3, 3, 0]} barSize={18}>
                   {layerData.map((entry) => (
                     <Cell key={entry.id} fill={entry.color} />
                   ))}
                   <LabelList
                     dataKey="count"
                     position="right"
-                    fill={mode === 'dark' ? '#D6DEE9' : '#2F353E'}
-                    fontSize={12}
-                    fontFamily="var(--mono)"
+                    fill="var(--ink-soft)"
+                    fontSize={12.5}
+                    fontFamily="var(--font-mono)"
                   />
                 </Bar>
               </BarChart>
@@ -210,10 +226,10 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </div>
 
           <div className="layer-notes">
-            {layers.layers.map((layer) => (
+            {layers.layers.map((layer, index) => (
               <article className="layer-note" key={layer.id}>
                 <div className="layer-note__head">
-                  <LayerTag name={layer.name} color={layer.color} />
+                  <LayerTag name={layer.name} color={layerColor(layer, index)} />
                   <span>{layer.packages.length} packages</span>
                 </div>
                 <p>{layer.description}</p>
@@ -227,10 +243,14 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
             ))}
           </div>
         </div>
-      </section>
+      </Station>
 
-      <section className="overview-section">
-        <SectionTitle index="02" title="核心模块" hint="每个模块都有职责、状态归属、失败语义与源码引用。" />
+      <Station
+        id="modules"
+        no="02"
+        title="核心模块"
+        hint="每个模块都有职责、状态归属、失败语义与源码引用。"
+      >
         <div className="module-grid">
           {modules.modules.slice(0, 6).map((module) => (
             <ModuleCard key={module.id} module={module} layer={layerById.get(module.layerId)} />
@@ -241,19 +261,27 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
             查看全部 {modules.modules.length} 个模块 <ArrowRightOutlined />
           </Link>
         </div>
-      </section>
+      </Station>
 
-      <section className="overview-section">
-        <SectionTitle index="03" title="关键流程" hint="包含主链路、Web 双通道、审批、热更新与恢复。" />
+      <Station
+        id="flows"
+        no="03"
+        title="关键流程"
+        hint="包含主链路、Web 双通道、审批、热更新与恢复。"
+      >
         <div className="flow-list">
           {flows.flows.map((flow) => (
             <FlowRow key={flow.id} flow={flow} />
           ))}
         </div>
-      </section>
+      </Station>
 
-      <section className="overview-section">
-        <SectionTitle index="04" title="数据与快照" hint="站点内容来自仓库文档、源码与既有图谱；构建时逐条校验引用。" />
+      <Station
+        id="provenance"
+        no="04"
+        title="数据与快照"
+        hint="站点内容来自仓库文档、源码与既有图谱；构建时逐条校验引用。"
+      >
         <div className="provenance-grid">
           <div className="panel provenance-panel">
             <div className="panel-head">
@@ -301,8 +329,8 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </div>
           </div>
         </div>
-      </section>
-    </div>
+      </Station>
+    </LessonLayout>
   );
 }
 
@@ -310,8 +338,8 @@ function ModuleCard({ module, layer }: { module: ModuleData; layer?: Layer }) {
   return (
     <Link className="module-card" to={`/modules/${module.id}/`}>
       <div className="module-card__top">
-        <Monogram text={module.monogram} color={layer?.color} />
-        {layer ? <LayerTag name={layer.name} color={layer.color} /> : null}
+        <Monogram text={module.monogram} color={layer ? layerColor(layer) : undefined} />
+        {layer ? <LayerTag name={layer.name} color={layerColor(layer)} /> : null}
       </div>
       <h3>{module.title}</h3>
       <p>{module.summary}</p>

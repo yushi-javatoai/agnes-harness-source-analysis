@@ -2,8 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { App as AntApp, ConfigProvider, theme } from 'antd';
 import { XProvider } from '@ant-design/x';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AppShell } from './components/AppShell';
+import { SiteChrome } from './components/course/SiteChrome';
+import { SearchContext } from './components/course/SearchContext';
 import { SearchModal } from './components/SearchModal';
+import { COURSE_META } from './course';
+import { RepoMetaContext } from './sourceLinks';
+import { CourseHomePage } from './routes/CourseHomePage';
 import { OverviewPage } from './routes/OverviewPage';
 import { ArchitecturePage } from './routes/ArchitecturePage';
 import { ModulesPage } from './routes/ModulesPage';
@@ -12,31 +16,78 @@ import { FlowsPage } from './routes/FlowsPage';
 import { FlowDetailPage } from './routes/FlowDetailPage';
 import { SourceTreePage } from './routes/SourceTreePage';
 import { NotFoundPage } from './routes/NotFoundPage';
-import { ThemeContext, type ThemeMode } from './theme';
-
-function initialTheme(): ThemeMode {
-  const stored = window.localStorage.getItem('agh-theme');
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
 
 function ScrollToTop() {
   const location = useLocation();
   useEffect(() => {
+    if (location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
   return null;
 }
 
-export function App() {
-  const [mode, setMode] = useState<ThemeMode>(initialTheme);
-  const [searchOpen, setSearchOpen] = useState(false);
+const THEME_CONFIG = {
+  algorithm: theme.defaultAlgorithm,
+  token: {
+    colorPrimary: '#C0481E',
+    colorInfo: '#3E6B8F',
+    colorSuccess: '#4F7A4A',
+    colorWarning: '#B5721F',
+    colorError: '#A83F2A',
+    colorBgBase: '#F5EDDB',
+    colorBgContainer: '#FFFDF8',
+    colorBgElevated: '#FFFFFF',
+    colorTextBase: '#1C1C1C',
+    colorText: '#1C1C1C',
+    colorTextSecondary: '#57544E',
+    colorTextTertiary: '#8C8676',
+    colorBorder: '#D8CEB6',
+    colorBorderSecondary: '#E7DFCB',
+    borderRadius: 10,
+    fontFamily:
+      "'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    fontSize: 16,
+    fontSizeSM: 13,
+    fontSizeLG: 18,
+    lineHeight: 1.75,
+    controlHeight: 42,
+    controlHeightSM: 34,
+    controlHeightLG: 50,
+  },
+  components: {
+    Layout: {
+      headerBg: 'transparent',
+      siderBg: 'transparent',
+      bodyBg: 'transparent',
+    },
+    Menu: {
+      itemBg: 'transparent',
+      subMenuItemBg: 'transparent',
+      itemSelectedBg: 'rgba(250, 201, 74, 0.34)',
+      itemSelectedColor: '#9A3010',
+    },
+    Modal: {
+      contentBg: '#FFFDF8',
+      headerBg: 'transparent',
+    },
+    Drawer: {
+      colorBgElevated: '#F5EDDB',
+    },
+    Tree: {
+      nodeSelectedBg: '#FBE6C7',
+      nodeHoverBg: '#F5EDDB',
+    },
+  },
+};
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = mode;
-    document.documentElement.classList.toggle('dark', mode === 'dark');
-    window.localStorage.setItem('agh-theme', mode);
-  }, [mode]);
+export function App() {
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -49,82 +100,35 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const themeConfig = useMemo(
-    () => ({
-      algorithm: mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-      token: {
-        colorPrimary: mode === 'dark' ? '#8A93FF' : '#4F5BD5',
-        colorInfo: mode === 'dark' ? '#8A93FF' : '#4F5BD5',
-        colorSuccess: '#3C8C5A',
-        colorWarning: '#C77B35',
-        colorError: '#B04A4A',
-        borderRadius: 12,
-        fontFamily:
-          "'Inter', 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif",
-        fontSize: 15,
-        fontSizeSM: 13,
-        fontSizeLG: 17,
-        controlHeight: 40,
-        controlHeightSM: 32,
-        controlHeightLG: 48,
-        colorBgBase: mode === 'dark' ? '#0E131A' : '#F7F4EC',
-        colorTextBase: mode === 'dark' ? '#E7EBF2' : '#171B21',
-      },
-      components: {
-        Layout: {
-          headerBg: 'transparent',
-          siderBg: 'transparent',
-          bodyBg: 'transparent',
-        },
-        Menu: {
-          itemBg: 'transparent',
-          subMenuItemBg: 'transparent',
-          itemSelectedBg: mode === 'dark' ? 'rgba(138,147,255,.16)' : 'rgba(79,91,213,.1)',
-          itemSelectedColor: mode === 'dark' ? '#B6BCFF' : '#3B46B8',
-        },
-        Modal: {
-          contentBg: mode === 'dark' ? '#111821' : '#FBF9F3',
-          headerBg: 'transparent',
-        },
-        Drawer: {
-          colorBgElevated: mode === 'dark' ? '#111821' : '#FBF9F3',
-        },
-        Tree: {
-          nodeSelectedBg: mode === 'dark' ? 'rgba(138,147,255,.16)' : 'rgba(79,91,213,.1)',
-        },
-      },
-    }),
-    [mode],
-  );
+  const search = useMemo(() => ({ openSearch: () => setSearchOpen(true) }), []);
 
   return (
-    <ThemeContext.Provider value={mode}>
-      <ConfigProvider theme={themeConfig}>
-        <XProvider>
-          <AntApp>
-            <BrowserRouter>
-              <ScrollToTop />
-              <AppShell
-              mode={mode}
-                onToggleTheme={() => setMode((value) => (value === 'light' ? 'dark' : 'light'))}
-                onOpenSearch={() => setSearchOpen(true)}
-              >
-                <Routes>
-                  <Route index element={<OverviewPage onOpenSearch={() => setSearchOpen(true)} />} />
-                  <Route path="architecture" element={<ArchitecturePage />} />
-                  <Route path="modules" element={<ModulesPage />} />
-                  <Route path="modules/:id" element={<ModuleDetailPage />} />
-                  <Route path="flows" element={<FlowsPage />} />
-                  <Route path="flows/:id" element={<FlowDetailPage />} />
-                  <Route path="source-tree" element={<SourceTreePage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </AppShell>
-              <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
-            </BrowserRouter>
-          </AntApp>
-        </XProvider>
-      </ConfigProvider>
-    </ThemeContext.Provider>
+    <ConfigProvider theme={THEME_CONFIG}>
+      <XProvider>
+        <AntApp>
+          <BrowserRouter>
+            <ScrollToTop />
+            <SearchContext.Provider value={search}>
+              <RepoMetaContext.Provider value={COURSE_META.repo}>
+                <SiteChrome onOpenSearch={() => setSearchOpen(true)}>
+                  <Routes>
+                    <Route index element={<CourseHomePage />} />
+                    <Route path="overview" element={<OverviewPage />} />
+                    <Route path="architecture" element={<ArchitecturePage />} />
+                    <Route path="modules" element={<ModulesPage />} />
+                    <Route path="modules/:id" element={<ModuleDetailPage />} />
+                    <Route path="flows" element={<FlowsPage />} />
+                    <Route path="flows/:id" element={<FlowDetailPage />} />
+                    <Route path="source-tree" element={<SourceTreePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                </SiteChrome>
+                <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+              </RepoMetaContext.Provider>
+            </SearchContext.Provider>
+          </BrowserRouter>
+        </AntApp>
+      </XProvider>
+    </ConfigProvider>
   );
 }

@@ -4,7 +4,10 @@ import { ArrowRightOutlined, SearchOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { useDatasets } from '../data/client';
 import type { Layer, LayersResponse, ModuleData, ModulesResponse } from '../data/types';
-import { ErrorState, LayerTag, LoadingState, Monogram, PageHeader, TagRow } from '../components/ui';
+import { ErrorState, LayerTag, LoadingState, Monogram, TagRow } from '../components/ui';
+import { LessonLayout } from '../components/course/LessonLayout';
+import { LessonHero } from '../components/course/LessonHero';
+import { layerColor } from '../course';
 
 export function ModulesPage() {
   const { data, loading, error, reload } = useDatasets(['modules', 'layers']);
@@ -31,43 +34,64 @@ export function ModulesPage() {
     });
   }, [modules, layerId, query]);
 
-  if (loading && !modules) return <LoadingState label="正在装载模块索引" />;
-  if (error || !modules || !layers) return <ErrorState error={error ?? new Error('模块数据不完整')} onRetry={reload} />;
+  if (loading && !modules) {
+    return (
+      <div className="lesson-state">
+        <LoadingState label="正在装载模块索引" />
+      </div>
+    );
+  }
+  if (error || !modules || !layers) {
+    return (
+      <div className="lesson-state">
+        <ErrorState error={error ?? new Error('模块数据不完整')} onRetry={reload} />
+      </div>
+    );
+  }
 
   return (
-    <div className="page modules-page">
-      <PageHeader
-        eyebrow="MODULES / 12 SYSTEM PARTS"
-        title="核心模块"
-        description="从执行循环到发布快照，每个模块都回答：它拥有什么状态、依赖哪些接缝、失败时如何收敛。"
-        meta={
-          <>
-            <Tag bordered={false}>{modules.modules.length} 个模块</Tag>
-            <Tag bordered={false}>{layers.layers.length} 个分层</Tag>
-          </>
-        }
-        actions={
-          <div className="module-filters">
-            <Input
-              allowClear
-              prefix={<SearchOutlined />}
-              placeholder="过滤模块名称或关键词"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="过滤模块"
-            />
-            <Select
-              value={layerId}
-              onChange={setLayerId}
-              options={[
-                { value: 'all', label: '全部层' },
-                ...layers.layers.map((layer) => ({ value: layer.id, label: layer.name })),
-              ]}
-            />
-          </div>
-        }
-      />
-
+    <LessonLayout
+      wide
+      hero={
+        <LessonHero
+          kicker={
+            <>
+              <span className="lesson-chip">卷二 · 拆解核心</span>
+              <span className="lesson-chip lesson-chip--muted">第 03 讲</span>
+              <span>VOLUME INDEX</span>
+            </>
+          }
+          title="核心模块总览"
+          lede="从执行循环到发布快照，每个模块都回答：它拥有什么状态、依赖哪些接缝、失败时如何收敛。"
+          meta={
+            <>
+              <Tag bordered={false}>{modules.modules.length} 个模块</Tag>
+              <Tag bordered={false}>{layers.layers.length} 个分层</Tag>
+            </>
+          }
+          actions={
+            <div className="module-filters">
+              <Input
+                allowClear
+                prefix={<SearchOutlined />}
+                placeholder="过滤模块名称或关键词"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="过滤模块"
+              />
+              <Select
+                value={layerId}
+                onChange={setLayerId}
+                options={[
+                  { value: 'all', label: '全部层' },
+                  ...layers.layers.map((layer) => ({ value: layer.id, label: layer.name })),
+                ]}
+              />
+            </div>
+          }
+        />
+      }
+    >
       {filtered.length === 0 ? (
         <Empty description="没有匹配的模块，试试清空过滤条件。" />
       ) : (
@@ -77,7 +101,7 @@ export function ModulesPage() {
           ))}
         </div>
       )}
-    </div>
+    </LessonLayout>
   );
 }
 
@@ -85,8 +109,8 @@ function ModuleTile({ module, layer }: { module: ModuleData; layer?: Layer }) {
   return (
     <Link className="module-card module-card--tile" to={`/modules/${module.id}/`}>
       <div className="module-card__top">
-        <Monogram text={module.monogram} color={layer?.color} />
-        {layer ? <LayerTag name={layer.name} color={layer.color} /> : null}
+        <Monogram text={module.monogram} color={layer ? layerColor(layer) : undefined} />
+        {layer ? <LayerTag name={layer.name} color={layerColor(layer)} /> : null}
       </div>
       <div className="module-card__eyebrow">{module.eyebrow}</div>
       <h3>{module.title}</h3>

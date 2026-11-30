@@ -7,7 +7,7 @@ import './styles/global.css';
 import './styles/layout.css';
 import './styles/pages.css';
 import './styles/graph.css';
-import './styles/refine.css';
+import './styles/course.css';
 import { App } from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

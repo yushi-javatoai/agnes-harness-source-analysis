@@ -5,13 +5,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useDatasets } from '../data/client';
 import type { Layer, LayersResponse, SourceTreeNode, SourceTreeResponse } from '../data/types';
 import { buildGitHubUrl, useRepoMeta } from '../sourceLinks';
-import {
-  ErrorState,
-  LayerTag,
-  LoadingState,
-  PageHeader,
-  TagRow,
-} from '../components/ui';
+import { ErrorState, LayerTag, LoadingState, TagRow } from '../components/ui';
+import { LessonLayout } from '../components/course/LessonLayout';
+import { LessonHero } from '../components/course/LessonHero';
+import { layerColor } from '../course';
 
 function filterNodes(nodes: SourceTreeNode[], query: string): SourceTreeNode[] {
   const q = query.trim().toLowerCase();
@@ -124,8 +121,20 @@ export function SourceTreePage() {
     }
   };
 
-  if (loading && !source) return <LoadingState label="正在读取源码树" />;
-  if (error || !source) return <ErrorState error={error ?? new Error('源码树数据不完整')} onRetry={reload} />;
+  if (loading && !source) {
+    return (
+      <div className="lesson-state">
+        <LoadingState label="正在读取源码树" />
+      </div>
+    );
+  }
+  if (error || !source) {
+    return (
+      <div className="lesson-state">
+        <ErrorState error={error ?? new Error('源码树数据不完整')} onRetry={reload} />
+      </div>
+    );
+  }
 
   const layer = selected?.layerId ? layerById.get(selected.layerId) : undefined;
   const githubUrl = selected
@@ -133,19 +142,28 @@ export function SourceTreePage() {
     : null;
 
   return (
-    <div className="page source-tree-page">
-      <PageHeader
-        eyebrow="SOURCE / PACKAGE MAP"
-        title="源码地图"
-        description="按包、文档与工具展开仓库结构。包节点带公开 exports 与所属分层；文件可直接跳到 GitHub 固定 commit 的源码位置。"
-        meta={
-          <>
-            <Tag bordered={false}>{source.packageCount} packages</Tag>
-            <Tag bordered={false}>{source.tree.length} 个根节点</Tag>
-          </>
-        }
-      />
-
+    <LessonLayout
+      wide
+      hero={
+        <LessonHero
+          kicker={
+            <>
+              <span className="lesson-chip">卷四 · 深入源码</span>
+              <span className="lesson-chip lesson-chip--muted">第 22 讲</span>
+              <span>SOURCE / PACKAGE MAP</span>
+            </>
+          }
+          title="源码地图"
+          lede="按包、文档与工具展开仓库结构。包节点带公开 exports 与所属分层；文件可直接跳到 GitHub 固定 commit 的源码位置。"
+          meta={
+            <>
+              <Tag bordered={false}>{source.packageCount} packages</Tag>
+              <Tag bordered={false}>{source.tree.length} 个根节点</Tag>
+            </>
+          }
+        />
+      }
+    >
       <div className="source-layout">
         <div className="panel source-browser">
           <div className="source-browser__head">
@@ -157,7 +175,7 @@ export function SourceTreePage() {
               onChange={(event) => setQuery(event.target.value)}
               aria-label="过滤源码树"
             />
-            <span className="source-browser__hint">{filtered.length ? '已过滤' : '全部'}</span>
+            <span className="source-browser__hint">{query.trim() ? '已过滤' : '全部'}</span>
           </div>
           {treeData.length === 0 ? (
             <Empty description="没有匹配的目录或文件" />
@@ -210,7 +228,7 @@ export function SourceTreePage() {
                 AGH 源码快照
                 <code>{repo?.sourceCommit?.slice(0, 10) ?? 'unknown'}</code>
               </div>
-              {layer ? <LayerTag name={layer.name} color={layer.color} /> : null}
+              {layer ? <LayerTag name={layer.name} color={layerColor(layer)} /> : null}
               <Descriptions column={1} size="small" className="source-detail__desc">
                 {selected.packageName ? (
                   <Descriptions.Item label="包名"><code>{selected.packageName}</code></Descriptions.Item>
@@ -246,6 +264,6 @@ export function SourceTreePage() {
           )}
         </aside>
       </div>
-    </div>
+    </LessonLayout>
   );
 }

@@ -28,9 +28,9 @@ const START_Y = 108;
 const GAP_Y = 116;
 
 const TONE_COLORS: Record<string, string> = {
-  indigo: '#4F5BD5',
-  amber: '#C77B35',
-  red: '#B04A4A',
+  indigo: '#C0481E',
+  amber: '#B5721F',
+  red: '#A83F2A',
 };
 
 function FlowStepView({ data }: NodeProps) {
@@ -67,12 +67,10 @@ const nodeTypes = {
 
 export function FlowCanvas({
   flow,
-  mode,
   onStepSelect,
   height = 620,
 }: {
   flow: FlowData;
-  mode: 'light' | 'dark';
   onStepSelect?: (step: FlowStep) => void;
   height?: number;
 }) {
@@ -116,10 +114,10 @@ export function FlowCanvas({
         target: next.id,
         type: 'smoothstep',
         className: 'flow-edge flow-edge--seq',
-        style: { stroke: mode === 'dark' ? '#556273' : '#9A9384', strokeWidth: 1.5 },
+        style: { stroke: '#8C8676', strokeWidth: 1.5 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: mode === 'dark' ? '#556273' : '#9A9384',
+          color: '#8C8676',
           width: 15,
           height: 15,
         },
@@ -141,10 +139,10 @@ export function FlowCanvas({
         style: { stroke: color, strokeWidth: 1.8, strokeDasharray: '6 5' },
         labelStyle: {
           fill: color,
-          fontSize: 11,
+          fontSize: 12.5,
           fontFamily: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
         },
-        labelBgStyle: { fill: mode === 'dark' ? '#111821' : '#FBF9F3', fillOpacity: 0.94 },
+        labelBgStyle: { fill: '#FFFDF8', fillOpacity: 0.94 },
         labelBgPadding: [5, 3] as [number, number],
         markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
         zIndex: 4,
@@ -153,7 +151,7 @@ export function FlowCanvas({
     });
 
     return { nodes: [...laneNodes, ...stepNodes], edges: [...sequential, ...branches] };
-  }, [flow, mode]);
+  }, [flow]);
 
   return (
     <div className="diagram-canvas flow-canvas" style={{ height }}>
@@ -163,12 +161,7 @@ export function FlowCanvas({
         nodeTypes={nodeTypes}
         nodesDraggable={false}
         nodesConnectable={false}
-        fitView
-        fitViewOptions={{
-          padding: 0.1,
-          maxZoom: 1.08,
-          nodes: flow.steps.map((step) => ({ id: step.id })),
-        }}
+        defaultViewport={{ x: 32, y: 48, zoom: 0.78 }}
         minZoom={0.12}
         maxZoom={1.6}
         onNodeClick={(_, node) => {
@@ -180,14 +173,14 @@ export function FlowCanvas({
           variant={BackgroundVariant.Dots}
           gap={24}
           size={1.1}
-          color={mode === 'dark' ? '#26303D' : '#D8D2C2'}
+          color="#D8CEB6"
         />
         <Controls showInteractive={false} />
         <MiniMap
           pannable
           zoomable
           nodeStrokeWidth={2}
-          maskColor={mode === 'dark' ? 'rgba(6,9,13,.62)' : 'rgba(244,241,232,.62)'}
+          maskColor="rgba(245,237,219,.68)"
         />
         <Panel position="bottom-left" className="graph-legend">
           <span className="graph-legend__title">分支</span>
@@ -200,6 +193,9 @@ export function FlowCanvas({
           <span className="graph-legend__item">
             <i className="legend-dot tone-red" />失败 / 拒绝
           </span>
+        </Panel>
+        <Panel position="bottom-center" className="graph-hint">
+          拖拽平移 · 滚轮缩放 · 左下角可适应全图
         </Panel>
         <Panel position="top-right" className="graph-counter">
           {flow.steps.length} 步 · {flow.branches.length} 分支

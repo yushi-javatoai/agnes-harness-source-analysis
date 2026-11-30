@@ -43,10 +43,11 @@ function kindLabel(kind?: string) {
 function DiagramNodeView({ data }: NodeProps) {
   const node = data as unknown as DiagramNodeData;
   const compact = (node.size?.width ?? 200) < 80 || (node.size?.height ?? 200) < 70;
+  const short = !compact && (node.size?.height ?? 200) < 120;
   const kind = node.kind ?? 'system';
   return (
     <div
-      className={`graph-node kind-${kind} ${compact ? 'is-compact' : ''}`}
+      className={`graph-node kind-${kind} ${compact ? 'is-compact' : ''} ${short ? 'is-short' : ''}`.trim()}
       role="group"
       aria-label={`${node.label}，${kindLabel(kind)}`}
     >
@@ -88,24 +89,22 @@ const nodeTypes = {
 };
 
 const EDGE_COLORS: Record<string, string> = {
-  call: '#4F5BD5',
-  sync: '#4F5BD5',
-  network: '#2C7F8C',
-  transition: '#8A4F9E',
-  data: '#3C8C5A',
-  approval: '#C77B35',
-  event: '#7A6A58',
+  call: '#C0481E',
+  sync: '#C0481E',
+  network: '#3E6B8F',
+  transition: '#7D5A83',
+  data: '#5B7A4A',
+  approval: '#B5721F',
+  event: '#8C8676',
 };
 
 export function DiagramCanvas({
   diagram,
-  mode,
   onSelect,
   height = 620,
   reading = false,
 }: {
   diagram: DiagramData;
-  mode: 'light' | 'dark';
   onSelect?: (node: DiagramNodeData) => void;
   height?: number;
   reading?: boolean;
@@ -140,7 +139,7 @@ export function DiagramCanvas({
 
   const edges = useMemo<Edge[]>(() => {
     return diagram.edges.map((edge) => {
-      const color = EDGE_COLORS[edge.kind ?? ''] ?? (mode === 'dark' ? '#5E6A7A' : '#9A9384');
+      const color = EDGE_COLORS[edge.kind ?? ''] ?? '#8C8676';
       return {
         id: edge.id,
         source: edge.source,
@@ -151,19 +150,19 @@ export function DiagramCanvas({
         className: `graph-edge edge-${edge.kind ?? 'default'}`,
         style: { stroke: color, strokeWidth: edge.kind === 'approval' ? 2 : 1.6 },
         labelStyle: {
-          fill: mode === 'dark' ? '#C9D2DF' : '#4D5360',
-          fontSize: 11,
+          fill: '#57544E',
+          fontSize: 12.5,
           fontFamily: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
         },
         labelBgStyle: {
-          fill: mode === 'dark' ? '#111821' : '#FBF9F3',
-          fillOpacity: 0.92,
+          fill: '#FFFDF8',
+          fillOpacity: 0.94,
         },
         labelBgPadding: [6, 4] as [number, number],
         markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
       };
     });
-  }, [diagram.edges, mode]);
+  }, [diagram.edges]);
 
   const kinds = useMemo(() => {
     const set = new Set(diagram.nodes.map((node) => node.kind ?? 'system'));
@@ -198,28 +197,28 @@ export function DiagramCanvas({
           variant={BackgroundVariant.Dots}
           gap={22}
           size={1.2}
-          color={mode === 'dark' ? '#26303D' : '#D8D2C2'}
+          color="#D8CEB6"
         />
         <Controls showInteractive={false} />
         <MiniMap
           pannable
           zoomable
           nodeStrokeWidth={2}
-          maskColor={mode === 'dark' ? 'rgba(6,9,13,.62)' : 'rgba(244,241,232,.62)'}
+          maskColor="rgba(245,237,219,.68)"
           nodeColor={(node) => {
             const kind = (node.data as { kind?: string }).kind ?? 'system';
             const colors: Record<string, string> = {
-              system: '#4F5BD5',
-              actor: '#2C7F8C',
-              process: '#C77B35',
-              store: '#3C8C5A',
-              external: '#7A6A58',
-              device: '#8A4F9E',
-              initial: '#171B21',
-              final: '#171B21',
-              runtime: '#2C7F8C',
+              system: '#3E6B8F',
+              actor: '#C0481E',
+              process: '#9A3010',
+              store: '#5B7A4A',
+              external: '#8C8676',
+              device: '#B5721F',
+              initial: '#1C1C1C',
+              final: '#1C1C1C',
+              runtime: '#3E6B8F',
             };
-            return colors[kind] ?? '#7A6A58';
+            return colors[kind] ?? '#8C8676';
           }}
         />
         <Panel position="bottom-left" className="graph-legend">

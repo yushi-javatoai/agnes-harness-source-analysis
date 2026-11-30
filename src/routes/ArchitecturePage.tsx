@@ -7,8 +7,10 @@ import type { DiagramData, DiagramNodeData, DiagramsResponse } from '../data/typ
 import { buildGitHubUrl, useRepoMeta } from '../sourceLinks';
 import { DiagramCanvas } from '../components/DiagramCanvas';
 import { SvgViewer } from '../components/SvgViewer';
-import { CommitBadge, ErrorState, LoadingState, PageHeader, SectionTitle } from '../components/ui';
-import { useThemeMode } from '../theme';
+import { CommitBadge, ErrorState, LoadingState } from '../components/ui';
+import { LessonLayout } from '../components/course/LessonLayout';
+import { LessonHero } from '../components/course/LessonHero';
+import { Station } from '../components/course/Station';
 
 const KIND_LABELS: Record<string, string> = {
   system: '子系统',
@@ -23,6 +25,11 @@ const KIND_LABELS: Record<string, string> = {
   state: '状态',
   final: '终点',
   runtime: '运行时',
+  service: '服务',
+  component: '组件',
+  business: '业务模块',
+  database: '数据库',
+  gateway: '网关',
 };
 
 const SVG_BY_VIEW: Record<string, string> = {
@@ -34,7 +41,6 @@ function kindLabel(kind: string) {
 }
 
 export function ArchitecturePage() {
-  const mode = useThemeMode();
   const repo = useRepoMeta();
   const { data, loading, error, reload } = useDataset<DiagramsResponse>('diagrams');
   const [params, setParams] = useSearchParams();
@@ -92,8 +98,20 @@ export function ArchitecturePage() {
     setParams(next);
   };
 
-  if (loading && !data) return <LoadingState label="正在装载架构视图" />;
-  if (error || !data || !diagram) return <ErrorState error={error ?? new Error('架构数据不完整')} onRetry={reload} />;
+  if (loading && !data) {
+    return (
+      <div className="lesson-state">
+        <LoadingState label="正在装载架构视图" />
+      </div>
+    );
+  }
+  if (error || !data || !diagram) {
+    return (
+      <div className="lesson-state">
+        <ErrorState error={error ?? new Error('架构数据不完整')} onRetry={reload} />
+      </div>
+    );
+  }
 
   const tabs = data.diagrams.map((item) => ({
     key: item.id,
@@ -120,7 +138,6 @@ export function ArchitecturePage() {
       ) : (
         <DiagramCanvas
           diagram={kind === 'all' ? item : item.id === diagram.id ? filtered! : item}
-          mode={mode}
           onSelect={openNode}
           height={860}
           reading={item.id === diagram.id && density === 'reading'}
@@ -129,25 +146,34 @@ export function ArchitecturePage() {
   }));
 
   return (
-    <div className="page architecture-page">
-      <PageHeader
-        eyebrow="ARCHITECTURE / INTERACTIVE MAP"
-        title="架构图谱"
-        description="运行时架构、请求时序、会话状态与部署位置。默认阅读模式放大节点；切换「全图」查看整体结构，点击节点查看事实与源码。"
-        meta={
-          <>
-            <CommitBadge commit={data.diagrams[0]?.meta.sourceCommit} label="graph" />
-            <Tag bordered={false}>{data.diagrams.length} 张视图</Tag>
-            <Tag bordered={false}>
-              {data.diagrams.reduce((sum, item) => sum + item.nodes.length, 0)} 节点
-            </Tag>
-            <Tag bordered={false}>
-              {data.diagrams.reduce((sum, item) => sum + item.edges.length, 0)} 边
-            </Tag>
-          </>
-        }
-      />
-
+    <LessonLayout
+      wide
+      hero={
+        <LessonHero
+          kicker={
+            <>
+              <span className="lesson-chip">卷一 · 建立全貌</span>
+              <span className="lesson-chip lesson-chip--muted">第 02 讲</span>
+              <span>INTERACTIVE MAP</span>
+            </>
+          }
+          title="架构图谱"
+          lede="运行时架构、请求时序、会话状态与部署位置。默认阅读模式放大节点；切换「全图」查看整体结构，点击节点查看事实与源码。"
+          meta={
+            <>
+              <CommitBadge commit={data.diagrams[0]?.meta.sourceCommit} label="graph" />
+              <Tag bordered={false}>{data.diagrams.length} 张视图</Tag>
+              <Tag bordered={false}>
+                {data.diagrams.reduce((sum, item) => sum + item.nodes.length, 0)} 节点
+              </Tag>
+              <Tag bordered={false}>
+                {data.diagrams.reduce((sum, item) => sum + item.edges.length, 0)} 边
+              </Tag>
+            </>
+          }
+        />
+      }
+    >
       <div className="architecture-toolbar">
         {diagram.id !== 'request-flow' ? (
           <div className="kind-filter">
@@ -204,8 +230,7 @@ export function ArchitecturePage() {
         </div>
       </section>
 
-      <section className="architecture-reader">
-        <SectionTitle index="READ" title="如何阅读这张图" hint="图展示事实与接缝，不替你做权限判断。" />
+      <Station no="01" title="如何阅读这张图" hint="图展示事实与接缝，不替你做权限判断。">
         <div className="reader-grid">
           <Alert
             type="info"
@@ -226,7 +251,7 @@ export function ArchitecturePage() {
             description="节点与边带 source 字段；站点构建时校验路径与行号，失效引用会阻断发布。"
           />
         </div>
-      </section>
+      </Station>
 
       <Drawer
         open={Boolean(selected)}
@@ -292,6 +317,6 @@ export function ArchitecturePage() {
           </div>
         ) : null}
       </Drawer>
-    </div>
+    </LessonLayout>
   );
 }

@@ -34,52 +34,6 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
   );
 }
 
-export function PageHeader({
-  eyebrow,
-  title,
-  description,
-  meta,
-  actions,
-}: {
-  eyebrow?: ReactNode;
-  title: ReactNode;
-  description?: ReactNode;
-  meta?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <header className="page-header">
-      <div className="page-header__copy">
-        {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-        <h1 className="page-header__title">{title}</h1>
-        {description ? <div className="page-header__desc">{description}</div> : null}
-        {meta ? <div className="page-header__meta">{meta}</div> : null}
-      </div>
-      {actions ? <div className="page-header__actions">{actions}</div> : null}
-    </header>
-  );
-}
-
-export function SectionTitle({
-  index,
-  title,
-  hint,
-}: {
-  index?: string;
-  title: string;
-  hint?: string;
-}) {
-  return (
-    <div className="section-title">
-      <div className="section-title__main">
-        {index ? <span className="section-title__index">{index}</span> : null}
-        <h2>{title}</h2>
-      </div>
-      {hint ? <p>{hint}</p> : null}
-    </div>
-  );
-}
-
 export function LayerTag({ name, color }: { name: string; color: string }) {
   return (
     <Tag

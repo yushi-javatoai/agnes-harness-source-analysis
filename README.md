@@ -1,20 +1,21 @@
-# Agnes Harness Source Analysis
+# Agnes Harness Source Analysis · 源码解剖课
 
 <p align="center">
   <a href="https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/">
-    <img src="docs/assets/hero.webp" alt="Agnes Harness Source Analysis 概览：从提示到落账，一张可追溯的系统地图" width="100%" />
+    <img src="docs/assets/hero.webp" alt="Agnes Harness 源码解剖课首页：从一条提示，读成一张系统地图" width="100%" />
   </a>
 </p>
 
 <div align="center">
 
-### 把 Agnes Harness 的 70 个包，变成一张可以走进去的系统地图。
+### 把 Agnes Harness 的 70 个包，读成四卷 22 讲的系统地图。
 
-**12 个核心模块 · 5 条端到端流程 · 4 张交互视图 · 全站可搜索、逐条可追溯。**
+**课程式首页 · 四卷 22 讲 · 12 个核心模块 · 5 条端到端流程 · 全站可搜索、逐条可追溯。**
 
 **[在线体验](https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
 
-<img src="https://img.shields.io/badge/live-agnes--harness--source--analysis-4F5BD5?style=flat-square" alt="在线站点" />
+<img src="https://img.shields.io/badge/live-agnes--harness--source--analysis-C0481E?style=flat-square" alt="在线站点" />
+<img src="https://img.shields.io/badge/course-4_volumes_%C2%B7_22_lessons-FAC94A?style=flat-square" alt="四卷 22 讲" />
 <img src="https://img.shields.io/badge/license-Apache--2.0-2F4F4F?style=flat-square" alt="Apache-2.0" />
 <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square" alt="React 18.3" />
 <img src="https://img.shields.io/badge/Vite-7-646CFF?style=flat-square" alt="Vite 7" />
@@ -24,12 +25,6 @@
 <img src="https://img.shields.io/badge/status-public_preview-f59e0b?style=flat-square" alt="公开预览" />
 
 </div>
-
-<p align="center">
-  <img src="docs/assets/tour.gif" alt="Agnes Harness Source Analysis 站点导览：概览、架构图谱、核心模块、关键流程、源码地图与全站搜索" width="88%" />
-</p>
-
-<p align="center"><sub>站点导览：概览 → 架构图谱 → 核心模块 → 关键流程 → 源码地图 → 全站搜索</sub></p>
 
 > Agnes Harness Source Analysis 是一个独立、开源的源码分析站点。它不修改 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness)，只把公开文档、源码结构与既有架构图整理成可阅读、可搜索、可核对的界面。
 
@@ -69,6 +64,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 
 ## 30 秒看懂
 
+- **课程式结构**：深色 Hero、四卷课程地图、左侧章节目录与右侧本讲目录，22 讲连续编号并支持上一讲/下一讲。
 - **一张图看懂运行时**：客户端、daemon、Host、Core、AI、插件与资源治理的关系，节点可点击查看事实与源码。
 - **12 个核心模块**：执行循环、daemon/会话、Host 装配、工具系统、插件运行时、权限审批、协议/SDK、Web、账本、模型、MCP/Skills、发布。
 - **5 条关键流程**：请求往返、Web 双通道、审批/挂起/未知结果对账、插件热更新、取消与恢复。
@@ -95,6 +91,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 
 | 能力 | 你可以做什么 |
 | --- | --- |
+| **课程式阅读** | 从课程首页进入四卷 22 讲；每讲有站点式章节、右栏目录、快照信息与上一讲/下一讲。 |
 | **交互式架构图谱** | 在 4 张视图之间切换；默认「阅读模式」放大节点，也可切回「全图」总览；点击节点查看事实、源码位置与关联模块。 |
 | **核心模块详解** | 每个模块都有职责、状态归属、生命周期与失败语义、依赖、不变量、常见误区、相关测试和源码入口。 |
 | **关键流程** | 用 React Flow 呈现主路径与分支：审批等待期、`approval-resume`、`TOOL_NOT_STARTED`、未知结果人工核对、热更新补偿。 |
@@ -103,6 +100,14 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 | **可追溯数据** | 从 AGH 仓库抽取包、`source-map` 行为索引与 qgraphflow 图谱，再与人工策展的模块/流程合并；`data:check` 逐条校验。 |
 
 ## 截图
+
+<p align="center">
+  <img src="docs/assets/tour.gif" alt="Agnes Harness 源码解剖课动态导览：课程首页、课程地图、搜索、系统一览、架构图谱、模块详情、关键流程与源码地图" width="88%" />
+</p>
+
+<p align="center"><sub>动态导览：课程首页 → 课程地图 → 搜索 → 系统一览 → 架构图谱 → 模块详情 → 关键流程 → 源码地图</sub></p>
+
+### 静态页面
 
 | 架构图谱（阅读模式） | 核心模块索引 |
 | --- | --- |
@@ -116,16 +121,9 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 | --- | --- |
 | <img src="docs/assets/source-tree.webp" alt="源码地图与包详情" width="100%" /> | <img src="docs/assets/search.webp" alt="全站搜索 decision/state" width="100%" /> |
 
-<details>
-<summary><b>夜间蓝图与移动端</b></summary>
-
-<br />
-
-| 夜间蓝图 | 移动端概览 | 移动端架构图谱 |
-| --- | --- | --- |
-| <img src="docs/assets/dark.webp" alt="夜间蓝图主题" width="100%" /> | <img src="docs/assets/mobile.webp" alt="移动端概览" width="180" /> | <img src="docs/assets/mobile-architecture.webp" alt="移动端架构图谱" width="180" /> |
-
-</details>
+| 移动端课程首页 | 移动端架构图谱 |
+| --- | --- |
+| <img src="docs/assets/mobile.webp" alt="移动端课程首页" width="180" /> | <img src="docs/assets/mobile-architecture.webp" alt="移动端架构图谱" width="180" /> |
 
 ## 源码直达
 
@@ -218,31 +216,33 @@ pnpm audit:ui
 | 本地 API | Fastify 5 + tsx（只读，仅用于开发） |
 | 数据管线 | Node.js ESM 脚本 + JSON |
 | 发布 | Qoder Sites 静态站点（`dist` + SPA 深链） |
-| 设计契约 | `--site-*` 主题变量，支持亮/暗与设计工作台 Nudge |
+| 设计契约 | 参考站同源的纸感课程设计系统：`tokens.css` + `course.css` 双层 token |
 
 ## 设计说明
 
-站点采用 Swiss / Editorial 方向：暖纸色底、墨色文字、靛蓝主色、等宽注释与细网格，而不是默认的管理后台观感。
+站点采用课程式 Neo-brutalist 纸感方向：奶油纸底（`#F5EDDB`）、墨黑正文、明黄 CTA（`#FAC94A`）、锈橙编号（`#C0481E`）、Alimama 数黑标题与硬投影胶囊按钮。
 
-- 正文 15px（移动端 16px），元信息 ≥ 11.5px，代码 12.5px；行长限制在 72ch。
-- 架构图默认「阅读模式」放大节点，另有「全图」总览；避免在 100% 浏览器缩放下读不清。
-- 1600 / 1440 / 1024 / 390 四档响应式；1024 下工具栏改为纵向，移动端导航改为抽屉。
-- 亮/暗主题、`prefers-reduced-motion`、可见焦点、非颜色单一编码。
-- 页面结构采用编号章节、细分隔线与证据脚注，强调“可读”和“可核对”。
+- 课程页三栏：260px 章节目录 | 788px 正文 | 220px 本讲目录；交互图谱与源码地图使用无右栏的全宽变体。
+- 正文 16–17.5px / 行高 1.95，导航与目录 13.5–14.5px，元信息不低于 11px；100% 浏览器缩放下优先保证可读性。
+- 标题字体自托管 `public/fonts/AlimamaShuHeiTi-Bold.woff2`，正文回退 PingFang SC / Microsoft YaHei，代码回退 JetBrains Mono / Consolas，站点不依赖外部字体 CDN。
+- 1600 / 1440 / 1024 / 390 四档响应式；≤1100 隐藏左右栏，移动端使用课程抽屉。
+- 滚动揭示、卡片硬投影位移与 `prefers-reduced-motion` 降级；可见焦点与非颜色单一编码。
 
 ## 目录结构
 
 ```text
 agnes-harness-source-analysis/
 ├─ src/                    React 页面、组件、数据客户端与样式
-│  ├─ routes/              概览 / 架构 / 模块 / 流程 / 源码树
+│  ├─ course.ts            四卷 22 讲课程清单、层级色映射与上一讲/下一讲
+│  ├─ components/course/   课程外壳、章节目录、右栏目录、Station 与 Reveal
+│  ├─ routes/              课程首页 / 概览 / 架构 / 模块 / 流程 / 源码树
 │  └─ data/                types、client、generated JSON
 ├─ server/                 本地 Fastify 只读 API
 ├─ scripts/                extract、check、visual-audit
 ├─ data/curated/           分层、12 个模块、5 条流程
 ├─ public/data/            静态数据产物
 ├─ public/assets/diagrams/ qgraphflow SVG、graph.json 与归属说明
-├─ docs/assets/            README 截图、导览 GIF 与静态表情图
+├─ docs/assets/            README 截图与静态表情图
 ├─ dist/                   构建产物（不提交）
 └─ LICENSE / NOTICE
 ```
@@ -252,7 +252,7 @@ agnes-harness-source-analysis/
 - 本项目是独立的源码分析站点，不是 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness) 官方仓库，也不修改 AGH 源码。站点内的源码链接固定到 `sourceCommit`，避免上游 `main` 漂移后指向错误行号。
 - Agnes Harness 以 **Apache-2.0** 许可发布；本仓库对其公开文档与源码结构的整理遵循同一许可。
 - `public/assets/diagrams/` 中的四张 SVG 与 `graph.json` 来自 AGH 仓库的 `docs/qgraphflow/agnes-harness-architecture/`，保留原有来源说明与嵌入式 Radix Colors MIT 许可头；详见 [`public/assets/diagrams/ATTRIBUTIONS.md`](public/assets/diagrams/ATTRIBUTIONS.md)。
-- README 截图与 `tour.gif` 由本项目从本地预览捕获，随仓库以 Apache-2.0 发布。
+- README 静态截图由 `scripts/readme-shots.mjs` 从本地预览捕获，动态导览为本地预览录制的 GIF；均随仓库以 Apache-2.0 发布。
 - 站点只展示公开源码路径与架构事实，不包含凭据、客户数据或私有轨迹。
 
 ## 贡献与路线图

@@ -10,7 +10,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const results = { checks: [], errors: [], screenshots: [] };
 
 const browser = await chromium.launch({ headless: true, executablePath: CHROME });
-const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({
+  viewport: { width: 1600, height: 1000 },
+  deviceScaleFactor: 1,
+  reducedMotion: 'reduce',
+});
 const page = await context.newPage();
 
 page.on('console', (message) => {
@@ -19,12 +23,13 @@ page.on('console', (message) => {
 page.on('pageerror', (error) => results.errors.push(`pageerror: ${error.message}`));
 page.on('requestfailed', (request) => {
   if (request.url().includes('/favicon')) return;
+  if (request.failure()?.errorText === 'net::ERR_ABORTED') return;
   results.errors.push(`requestfailed: ${request.url()} ${request.failure()?.errorText ?? ''}`);
 });
 
 async function goto(route) {
   await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(1300);
+  await page.waitForTimeout(1100);
 }
 
 async function shot(name, fullPage = true) {
@@ -42,7 +47,28 @@ async function check(name, fn) {
   }
 }
 
+async function overflow() {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}
+
 await goto('/');
+await check('course home', async () => {
+  const h1 = await page.locator('.course-hero__title').innerText();
+  const volumes = await page.locator('.course-volume').count();
+  const lessons = await page.locator('.course-row').count();
+  if (!h1.includes('系统地图') || volumes !== 4 || lessons !== 22) {
+    throw new Error(`h1=${h1} volumes=${volumes} lessons=${lessons}`);
+  }
+  return `volumes=${volumes} lessons=${lessons}`;
+});
+await check('home no horizontal overflow', async () => {
+  const value = await overflow();
+  if (value > 1) throw new Error(`overflow=${value}px`);
+  return '0px';
+});
+await shot('01-home');
+
+await goto('/overview/');
 await check('overview metrics', async () => {
   await page.waitForFunction(
     () => {
@@ -58,31 +84,19 @@ await check('overview metrics', async () => {
   }
   return values.join(' / ');
 });
+await check('overview lesson layout', async () => {
+  const stations = await page.locator('.station').count();
+  const rail = await page.locator('.course-rail .rail-toc a').count();
+  const cards = await page.locator('.module-card').count();
+  if (stations !== 4 || rail !== 4 || cards !== 6) throw new Error(`stations=${stations} rail=${rail} cards=${cards}`);
+  return `stations=${stations} rail=${rail} cards=${cards}`;
+});
 await check('overview no horizontal overflow', async () => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (overflow > 1) throw new Error(`overflow=${overflow}px`);
+  const value = await overflow();
+  if (value > 1) throw new Error(`overflow=${value}px`);
   return '0px';
 });
-await check('overview content', async () => {
-  const h1 = await page.locator('h1').first().textContent();
-  const cards = await page.locator('.module-card').count();
-  const flows = await page.locator('.flow-row').count();
-  if (!h1?.includes('系统地图') || cards !== 6 || flows !== 5) throw new Error(`${h1} cards=${cards} flows=${flows}`);
-  return `cards=${cards} flows=${flows}`;
-});
-await shot('01-overview-light');
-
-await page.getByRole('button', { name: '切换主题' }).click();
-await page.waitForTimeout(400);
-await check('dark theme applied', async () => {
-  const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  if (theme !== 'dark') throw new Error(`theme=${theme} bg=${bg}`);
-  return `theme=${theme} bg=${bg}`;
-});
-await shot('02-overview-dark');
-await page.getByRole('button', { name: '切换主题' }).click();
-await page.waitForTimeout(300);
+await shot('02-overview');
 
 await goto('/architecture/');
 await check('architecture graph', async () => {
@@ -95,8 +109,7 @@ await shot('03-architecture');
 await check('architecture node drawer', async () => {
   await page.locator('.react-flow__node-diagramNode').first().click();
   await page.waitForTimeout(500);
-  const drawer = page.locator('.node-detail');
-  if (!(await drawer.isVisible())) throw new Error('node drawer not visible');
+  if (!(await page.locator('.node-detail').isVisible())) throw new Error('node drawer not visible');
   const title = await page.locator('.ant-drawer-title').first().textContent();
   await shot('04-architecture-node', false);
   await page.keyboard.press('Escape');
@@ -105,21 +118,20 @@ await check('architecture node drawer', async () => {
 await check('architecture deep link node', async () => {
   await page.goto(`${BASE}/architecture/?view=architecture&node=clients`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(900);
-  const visible = await page.locator('.node-detail').isVisible();
-  if (!visible) throw new Error('deep-linked node drawer not visible');
+  if (!(await page.locator('.node-detail').isVisible())) throw new Error('deep-linked node drawer not visible');
   await page.keyboard.press('Escape');
   return 'node=clients';
 });
 
 await goto('/modules/execution-loop/');
-await check('module detail', async () => {
-  const title = await page.locator('h1').first().textContent();
+await check('module lesson', async () => {
+  const title = await page.locator('.lesson-hero__title').innerText();
   const citations = await page.locator('.citation').count();
-  const sections = await page.locator('.module-body section').count();
-  if (!title?.includes('执行循环') || citations < 3 || sections < 8) {
-    throw new Error(`title=${title} citations=${citations} sections=${sections}`);
+  const stations = await page.locator('.station').count();
+  if (!title.includes('执行循环') || citations < 3 || stations !== 8) {
+    throw new Error(`title=${title} citations=${citations} stations=${stations}`);
   }
-  return `citations=${citations} sections=${sections}`;
+  return `citations=${citations} stations=${stations}`;
 });
 await shot('05-module-detail');
 
@@ -132,7 +144,7 @@ await check('modules index', async () => {
 await shot('06-modules');
 
 await goto('/flows/approval-decision/');
-await check('flow detail', async () => {
+await check('flow lesson', async () => {
   const nodes = await page.locator('.flow-node').count();
   const steps = await page.locator('.flow-step-list li').count();
   if (nodes < 6 || steps < 6) throw new Error(`nodes=${nodes} steps=${steps}`);
@@ -153,8 +165,7 @@ await check('source tree', async () => {
   if (nodes < 10) throw new Error(`treenodes=${nodes}`);
   await page.locator('.ant-tree-treenode').filter({ hasText: 'packages' }).first().click();
   await page.waitForTimeout(400);
-  const detailVisible = await page.locator('.source-detail').isVisible();
-  if (!detailVisible) throw new Error('source detail not visible');
+  if (!(await page.locator('.source-detail').isVisible())) throw new Error('source detail not visible');
   return `treenodes=${nodes}`;
 });
 await shot('08-source-tree');
@@ -174,6 +185,7 @@ await check('source deep links', async () => {
 });
 
 await goto('/');
+await page.locator('.course-hero__title').click();
 await page.keyboard.press('Control+K');
 await page.waitForTimeout(500);
 await check('global search', async () => {
@@ -191,32 +203,41 @@ await check('global search', async () => {
   return `${results} results -> ${url}`;
 });
 
+await page.setViewportSize({ width: 1440, height: 900 });
+await goto('/overview/');
+await check('desktop 1440 no overflow', async () => {
+  const value = await overflow();
+  if (value > 1) throw new Error(`overflow=${value}px`);
+  return '0px';
+});
+await shot('10-overview-1440');
+
 await page.setViewportSize({ width: 390, height: 844 });
 await goto('/');
 await check('mobile 390 no overflow', async () => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (overflow > 1) throw new Error(`overflow=${overflow}px`);
+  const value = await overflow();
+  if (value > 1) throw new Error(`overflow=${value}px`);
   return '0px';
 });
-await shot('10-mobile-overview');
+await shot('11-mobile-home');
 await check('mobile navigation', async () => {
-  await page.getByRole('button', { name: '打开导航' }).click();
+  await page.getByRole('button', { name: '打开课程目录' }).click();
   await page.waitForTimeout(500);
-  const drawerVisible = await page.locator('.ant-drawer-section').isVisible();
-  if (!drawerVisible) throw new Error('mobile nav drawer not visible');
-  await shot('11-mobile-nav', false);
+  if (!(await page.locator('.mobile-nav .course-sidebar').isVisible())) throw new Error('mobile nav drawer not visible');
+  const lessons = await page.locator('.mobile-nav .course-lesson').count();
+  await shot('12-mobile-nav', false);
   await page.keyboard.press('Escape');
-  return 'ok';
+  return `${lessons} lessons`;
 });
 
 await page.setViewportSize({ width: 1024, height: 900 });
 await goto('/architecture/');
 await check('tablet 1024 no overflow', async () => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (overflow > 1) throw new Error(`overflow=${overflow}px`);
+  const value = await overflow();
+  if (value > 1) throw new Error(`overflow=${value}px`);
   return '0px';
 });
-await shot('12-architecture-tablet');
+await shot('13-architecture-tablet');
 
 await browser.close();
 results.health = results.checks.every((check) => check.ok) && results.errors.length === 0;
