@@ -1,5 +1,5 @@
 {
-  "name": "agh-architecture-site",
+  "name": "agnes-harness-source-analysis",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,10 +7,10 @@
   "homepage": "https://agh-architecture-7anq5v82xzf.qoder.zone/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yushi-javatoai/agh-architecture-site.git"
+    "url": "https://github.com/yushi-javatoai/agnes-harness-source-analysis.git"
   },
   "bugs": {
-    "url": "https://github.com/yushi-javatoai/agh-architecture-site/issues"
+    "url": "https://github.com/yushi-javatoai/agnes-harness-source-analysis/issues"
   },
   "engines": {
     "node": ">=24.10"

@@ -12,7 +12,7 @@
 
 **12 个核心模块 · 5 条端到端流程 · 4 张交互视图 · 全站可搜索、逐条可追溯。**
 
-**[在线体验](https://agh-architecture-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agh-architecture-site)**
+**[在线体验](https://agh-architecture-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
 
 <img src="https://img.shields.io/badge/live-agh--architecture-4F5BD5?style=flat-square" alt="在线站点" />
 <img src="https://img.shields.io/badge/license-Apache--2.0-2F4F4F?style=flat-square" alt="Apache-2.0" />
@@ -143,8 +143,8 @@ flowchart LR
 需要 Node.js `>= 24.10` 与 pnpm `10.34.5`。
 
 ```sh
-git clone https://github.com/yushi-javatoai/agh-architecture-site.git
-cd agh-architecture-site
+git clone https://github.com/yushi-javatoai/agnes-harness-source-analysis.git
+cd agnes-harness-source-analysis
 pnpm install
 
 # 从本地 Agnes Harness checkout 重新抽取数据
@@ -208,7 +208,7 @@ pnpm audit:ui
 ## 目录结构
 
 ```text
-agh-architecture-site/
+agnes-harness-source-analysis/
 ├─ src/                    React 页面、组件、数据客户端与样式
 │  ├─ routes/              概览 / 架构 / 模块 / 流程 / 源码树
 │  └─ data/                types、client、generated JSON
