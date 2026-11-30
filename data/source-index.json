@@ -1,0 +1,765 @@
+{
+  "behaviors": [
+    {
+      "behavior": "参数/启动/运行目录",
+      "mainSources": [
+        {
+          "text": "cli",
+          "path": "packages/cli/src"
+        },
+        {
+          "text": "启动资源",
+          "path": "packages/cli/launch/resources.ts"
+        }
+      ],
+      "verification": [
+        {
+          "text": "CLI 参数",
+          "path": "packages/cli/test/args.test.ts"
+        },
+        {
+          "text": "共享本地验收",
+          "path": "tools/acceptance/shared-local-delivery.e2e.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "TUI",
+      "mainSources": [
+        {
+          "text": "cli-tui",
+          "path": "packages/cli-tui/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "测试",
+          "path": "packages/cli-tui/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Web 展示与连接",
+      "mainSources": [
+        {
+          "text": "web",
+          "path": "packages/web/src"
+        },
+        {
+          "text": "web-server",
+          "path": "packages/web-server/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "Web 测试",
+          "path": "packages/web/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Web 外观与语言基础",
+      "mainSources": [
+        {
+          "text": "web-foundation",
+          "path": "packages/web-foundation/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "基础模块测试",
+          "path": "packages/web-foundation/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Web 会话展示",
+      "mainSources": [
+        {
+          "text": "web-conversation",
+          "path": "packages/web-conversation/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "模块测试",
+          "path": "packages/web-conversation/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Web 管理与设置",
+      "mainSources": [
+        {
+          "text": "web-admin",
+          "path": "packages/web-admin/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "模块测试",
+          "path": "packages/web-admin/test"
+        }
+      ]
+    },
+    {
+      "behavior": "前端插件与槽位",
+      "mainSources": [
+        {
+          "text": "web-client",
+          "path": "packages/web-client/src"
+        },
+        {
+          "text": "web-slots",
+          "path": "packages/web-slots/src"
+        },
+        {
+          "text": "web-units",
+          "path": "packages/web-units/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "名册对账",
+          "path": "packages/web/test/client-modules.reconcile.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "协议/校验",
+      "mainSources": [
+        {
+          "text": "protocol schema",
+          "path": "packages/protocol/schema"
+        },
+        {
+          "text": "method table",
+          "path": "packages/protocol/src/methods.ts"
+        },
+        {
+          "text": "protocol-validation",
+          "path": "packages/protocol-validation/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "protocol tests",
+          "path": "packages/protocol/test"
+        }
+      ]
+    },
+    {
+      "behavior": "插件流传输",
+      "mainSources": [
+        {
+          "text": "共享 gateway 与 broker",
+          "path": "packages/plugin-streams/src"
+        },
+        {
+          "text": "当前 profile 资源",
+          "path": "packages/host-extensions/src/profile"
+        }
+      ],
+      "verification": [
+        {
+          "text": "Gateway 测试",
+          "path": "packages/daemon-rpc/test/streams/gateway.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "SDK 会话/传输",
+      "mainSources": [
+        {
+          "text": "sdk",
+          "path": "packages/sdk/src"
+        },
+        {
+          "text": "Node 资源管理",
+          "path": "packages/sdk/src/resource-control.node.ts"
+        },
+        {
+          "text": "Node 包客户端",
+          "path": "packages/sdk/src/package-admin.node.ts"
+        }
+      ],
+      "verification": [
+        {
+          "text": "sdk tests",
+          "path": "packages/sdk/test"
+        }
+      ]
+    },
+    {
+      "behavior": "daemon/worker",
+      "mainSources": [
+        {
+          "text": "daemon-foundation",
+          "path": "packages/daemon-foundation/src"
+        },
+        {
+          "text": "daemon-surfaces",
+          "path": "packages/daemon-surfaces/src"
+        },
+        {
+          "text": "daemon-admin",
+          "path": "packages/daemon-admin/src"
+        },
+        {
+          "text": "daemon-rpc",
+          "path": "packages/daemon-rpc/src"
+        },
+        {
+          "text": "Daemon supervisor",
+          "path": "packages/daemon/src/supervisor"
+        },
+        {
+          "text": "daemon",
+          "path": "packages/daemon/src"
+        },
+        {
+          "text": "worker-runtime",
+          "path": "packages/worker-runtime/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "daemon tests",
+          "path": "packages/daemon/test"
+        }
+      ]
+    },
+    {
+      "behavior": "可观测性 / 安全诊断",
+      "mainSources": [
+        {
+          "text": "observability",
+          "path": "packages/observability/src"
+        },
+        {
+          "text": "provider kind",
+          "path": "packages/observability/src/contract.ts"
+        },
+        {
+          "text": "diagnostics RPC",
+          "path": "packages/daemon-rpc/src/local/methods/diagnostics.ts"
+        }
+      ],
+      "verification": [
+        {
+          "text": "测试",
+          "path": "packages/observability/test/provider.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "Intelligent UI kind 令牌",
+      "mainSources": [
+        {
+          "text": "intelligent-ui-contract",
+          "path": "packages/intelligent-ui-contract/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "服务绑定",
+          "path": "packages/host/test/service-bindings.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "UI 数据源解析",
+      "mainSources": [
+        {
+          "text": "合同",
+          "path": "packages/intelligent-ui-contract/src"
+        },
+        {
+          "text": "解析器",
+          "path": "packages/host/src/runtime/sessions/ui-data-source.ts"
+        }
+      ],
+      "verification": [
+        {
+          "text": "解析测试",
+          "path": "packages/host/test/ui-data-source.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "Git worktree kind 令牌",
+      "mainSources": [
+        {
+          "text": "git-worktree-contract",
+          "path": "packages/git-worktree-contract/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "服务绑定",
+          "path": "packages/host/test/service-bindings.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "执行循环/恢复",
+      "mainSources": [
+        {
+          "text": "core-common",
+          "path": "packages/core-common/src"
+        },
+        {
+          "text": "core-child-control",
+          "path": "packages/core-child-control/src"
+        },
+        {
+          "text": "core-ledger",
+          "path": "packages/core-ledger/src"
+        },
+        {
+          "text": "core-effects",
+          "path": "packages/core-effects/src"
+        },
+        {
+          "text": "Core artifacts",
+          "path": "packages/core/src/artifacts"
+        },
+        {
+          "text": "core",
+          "path": "packages/core/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "core tests",
+          "path": "packages/core/test"
+        }
+      ]
+    },
+    {
+      "behavior": "状态权威、副本与恢复",
+      "mainSources": [
+        {
+          "text": "状态归属",
+          "path": "docs/develop/state-ownership.zh-CN.md"
+        }
+      ],
+      "verification": [
+        {
+          "text": "寄存器校验",
+          "path": "packages/core-ledger/test/tracker.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "provider 类型/统一生命周期/组合目录",
+      "mainSources": [
+        {
+          "text": "类型合同",
+          "path": "packages/extension-api/src/provider-kind.ts"
+        },
+        {
+          "text": "服务合同",
+          "path": "packages/extension-api/src/service-provider.ts"
+        },
+        {
+          "text": "注册表",
+          "path": "packages/host-common/src/assemble/provider-registry.ts"
+        },
+        {
+          "text": "绑定",
+          "path": "packages/host-common/src/assemble/service-binding.ts"
+        },
+        {
+          "text": "选择",
+          "path": "packages/host-providers/src/assemble/provider-selection.ts"
+        },
+        {
+          "text": "provider 架构",
+          "path": "docs/develop/architecture-plugins.zh-CN.md"
+        }
+      ],
+      "verification": [
+        {
+          "text": "注册与选择测试",
+          "path": "packages/host/test/owners/host-common/test/assemble/provider-registry.test.ts"
+        },
+        {
+          "text": "服务绑定",
+          "path": "packages/host/test/service-bindings.test.ts"
+        },
+        {
+          "text": "Host 装配",
+          "path": "packages/host/test/assemble/tool-providers.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "配置/装配/凭据/平台",
+      "mainSources": [
+        {
+          "text": "host-common",
+          "path": "packages/host-common/src"
+        },
+        {
+          "text": "host-infrastructure",
+          "path": "packages/host-infrastructure/src"
+        },
+        {
+          "text": "host-computer-use",
+          "path": "packages/host-computer-use/src"
+        },
+        {
+          "text": "host-artifacts",
+          "path": "packages/host-artifacts/src"
+        },
+        {
+          "text": "host-extensions",
+          "path": "packages/host-extensions/src"
+        },
+        {
+          "text": "host-providers",
+          "path": "packages/host-providers/src"
+        },
+        {
+          "text": "Host runtime",
+          "path": "packages/host/src/runtime"
+        },
+        {
+          "text": "host",
+          "path": "packages/host/src"
+        },
+        {
+          "text": "system-node",
+          "path": "packages/system-node/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "host tests",
+          "path": "packages/host/test"
+        }
+      ]
+    },
+    {
+      "behavior": "模型/流解析",
+      "mainSources": [
+        {
+          "text": "ai",
+          "path": "packages/ai/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "ai tests",
+          "path": "packages/ai/test"
+        }
+      ]
+    },
+    {
+      "behavior": "标准工具/接缝",
+      "mainSources": [
+        {
+          "text": "base extensions",
+          "path": "packages/base/extensions"
+        },
+        {
+          "text": "base",
+          "path": "packages/base/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "base tests",
+          "path": "packages/base/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Code 工作流",
+      "mainSources": [
+        {
+          "text": "code",
+          "path": "packages/code/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "code tests",
+          "path": "packages/code/test"
+        }
+      ]
+    },
+    {
+      "behavior": "Cordis 生命周期",
+      "mainSources": [
+        {
+          "text": "cordis",
+          "path": "packages/cordis/src"
+        },
+        {
+          "text": "cordis-loader",
+          "path": "packages/cordis-loader/src"
+        },
+        {
+          "text": "plugin-runtime",
+          "path": "packages/plugin-runtime/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "增量调和",
+          "path": "packages/host/test/assemble/incremental-apply.slow.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "发行装配",
+      "mainSources": [
+        {
+          "text": "distribution",
+          "path": "packages/distribution/src"
+        },
+        {
+          "text": "发行策略及内置载荷",
+          "path": "packages/package-manager/src/release-policy.ts"
+        },
+        {
+          "text": "profile 模板",
+          "path": "packages/package-manager/templates"
+        }
+      ],
+      "verification": [
+        {
+          "text": "Host 装配测试",
+          "path": "packages/host/test/assemble"
+        }
+      ]
+    },
+    {
+      "behavior": "包治理",
+      "mainSources": [
+        {
+          "text": "package-manager",
+          "path": "packages/package-manager/src"
+        },
+        {
+          "text": "package-isolation",
+          "path": "packages/package-isolation/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "package-manager tests",
+          "path": "packages/package-manager/test"
+        }
+      ]
+    },
+    {
+      "behavior": "资源治理",
+      "mainSources": [
+        {
+          "text": "resource-control-store",
+          "path": "packages/resource-control-store/src"
+        },
+        {
+          "text": "resource-control-runtime",
+          "path": "packages/resource-control-runtime/src"
+        },
+        {
+          "text": "resource-control-worker",
+          "path": "packages/resource-control-worker/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "Skills Cordis",
+          "path": "packages/resource-control-runtime/test/skills-cordis.test.ts"
+        }
+      ]
+    },
+    {
+      "behavior": "资源 CLI/Web",
+      "mainSources": [
+        {
+          "text": "resource-control-cli",
+          "path": "packages/resource-control-cli/src"
+        },
+        {
+          "text": "resource-control-web",
+          "path": "packages/resource-control-web/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "资源 CLI 测试",
+          "path": "packages/resource-control-cli/test"
+        }
+      ]
+    },
+    {
+      "behavior": "外部渠道/格式转换",
+      "mainSources": [
+        {
+          "text": "通用 channels",
+          "path": "packages/channels/README.md"
+        },
+        {
+          "text": "bridges",
+          "path": "packages/bridges/src"
+        }
+      ],
+      "verification": [
+        {
+          "text": "channels tests",
+          "path": "packages/channels/test"
+        },
+        {
+          "text": "bridges tests",
+          "path": "packages/bridges/test"
+        }
+      ]
+    },
+    {
+      "behavior": "工程约束",
+      "mainSources": [
+        {
+          "text": "guards",
+          "path": "tools/guards"
+        }
+      ],
+      "verification": [
+        {
+          "text": "scope 有效行报告（不阻断增长）",
+          "path": "tools/guards/scope-line-count.json"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "entry": "轨迹视图",
+      "owners": [
+        {
+          "text": "纯轨迹模型",
+          "path": "packages/web-units/src/trace-model.ts"
+        },
+        {
+          "text": "React 视图",
+          "path": "packages/web-units/src/trace.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "插件管理",
+      "owners": [
+        {
+          "text": "页面生命周期与操作",
+          "path": "packages/web-admin/src/admin/plugins/admin/page.tsx"
+        },
+        {
+          "text": "视图",
+          "path": "packages/web-admin/src/admin/plugins/admin/views.tsx"
+        },
+        {
+          "text": "控制面板",
+          "path": "packages/web-admin/src/admin/plugins/control-panel.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "设置与模型选择",
+      "owners": [
+        {
+          "text": "对话框辅助",
+          "path": "packages/web-admin/src/settings/dialog.ts"
+        },
+        {
+          "text": "模型选择辅助",
+          "path": "packages/web/src/model-picker"
+        },
+        {
+          "text": "设置词典",
+          "path": "packages/web-admin/src/settings/locales"
+        },
+        {
+          "text": "插件词典",
+          "path": "packages/web-admin/src/admin/plugins/locales/admin"
+        }
+      ]
+    },
+    {
+      "entry": "资源管理",
+      "owners": [
+        {
+          "text": "MCP 表单",
+          "path": "packages/resource-control-web/src/mcp-form.ts"
+        },
+        {
+          "text": "页面",
+          "path": "packages/resource-control-web/src/admin.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "客户端服务与插槽",
+      "owners": [
+        {
+          "text": "服务合同",
+          "path": "packages/web-client/src/service-contracts.ts"
+        },
+        {
+          "text": "服务入口",
+          "path": "packages/web-client/src/services.ts"
+        },
+        {
+          "text": "插槽核心",
+          "path": "packages/web-slots/src/core.ts"
+        },
+        {
+          "text": "插槽合同",
+          "path": "packages/web-slots/src/types.ts"
+        }
+      ]
+    },
+    {
+      "entry": "静态 Web 服务",
+      "owners": [
+        {
+          "text": "选项",
+          "path": "packages/web-server/src/server-types.ts"
+        },
+        {
+          "text": "资源",
+          "path": "packages/web-server/src/server-assets.ts"
+        },
+        {
+          "text": "安全校验",
+          "path": "packages/web-server/src/server-security.ts"
+        },
+        {
+          "text": "HTTP 辅助",
+          "path": "packages/web-server/src/server-http.ts"
+        }
+      ]
+    },
+    {
+      "entry": "Web 样式",
+      "owners": [
+        {
+          "text": "有序清单",
+          "path": "packages/web/public/style.css"
+        },
+        {
+          "text": "领域片段",
+          "path": "packages/web/public/styles"
+        },
+        {
+          "text": "源文件拼接工具",
+          "path": "tools/web-style-source.mjs"
+        }
+      ]
+    }
+  ],
+  "file": "docs/develop/source-map.zh-CN.md"
+}

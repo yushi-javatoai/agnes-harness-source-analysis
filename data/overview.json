@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-11-30T11:32:20.791Z",
+  "positioning": "面向前线交付工程（FDE）的插件化智能体框架：把模型、工具、任务状态与业务界面连接起来。",
+  "tagline": "LLM 是大脑，Agnes Sys1 是小脑，Harness 是记忆，MHS 是身体。",
+  "description": "从一条提示词出发，沿着 SDK、daemon、Host 与 Core 的接缝，抵达模型、工具、审批与账本。每一层都说明它拥有什么状态、拒绝什么，以及失败后如何恢复。",
+  "audience": "希望在 30 分钟内建立 Agnes Harness 全局认知的新工程师、插件作者与交付团队。",
+  "sourceNote": "站点内容由 agnes-harness 仓库文档、源码与既有 qgraphflow 架构图抽取整理；每条结论标注来源路径，数据构建时校验引用是否仍然有效。",
+  "status": "developer preview (pre-alpha)",
+  "license": "Apache-2.0",
+  "repo": {
+    "path": "D:/agent_sourcecode_workspace/agnes-harness",
+    "repoUrl": "https://github.com/AgnesAI-Labs/agnes-harness",
+    "sourceCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f",
+    "graphCommit": "f6b4fda5fe24421bd5e929b8c16676fb3c9d927f",
+    "graphSourceRef": "agnes-harness 工作区源码（docs/develop/architecture.md 与源码交叉核对）"
+  },
+  "versions": {
+    "node": "v26.1.0",
+    "pnpm": "10.34.5",
+    "react": "18.3.1",
+    "antd": "6.6.5",
+    "x": "2.9.0",
+    "xyflow": "13.0.3",
+    "recharts": "3.10.1"
+  },
+  "counts": {
+    "packages": 70,
+    "layers": 10,
+    "behaviorRows": 29,
+    "entryRows": 7,
+    "diagrams": 4,
+    "diagramNodes": 33,
+    "diagramEdges": 49,
+    "modules": 12,
+    "flows": 5
+  },
+  "metrics": [
+    {
+      "key": "packages",
+      "label": "packages",
+      "value": 70,
+      "hint": "pnpm monorepo"
+    },
+    {
+      "key": "layers",
+      "label": "运行时分层",
+      "value": 10,
+      "hint": "从客户端到发布"
+    },
+    {
+      "key": "modules",
+      "label": "核心模块",
+      "value": 12,
+      "hint": "每条都可溯源"
+    },
+    {
+      "key": "flows",
+      "label": "关键流程",
+      "value": 5,
+      "hint": "含失败与恢复"
+    },
+    {
+      "key": "behaviors",
+      "label": "行为索引",
+      "value": 29,
+      "hint": "source-map 表 1"
+    },
+    {
+      "key": "diagramNodes",
+      "label": "图谱节点",
+      "value": 33,
+      "hint": "4 张既有视图"
+    },
+    {
+      "key": "license",
+      "label": "许可证",
+      "value": "Apache-2.0",
+      "hint": "Agnes Harness"
+    },
+    {
+      "key": "status",
+      "label": "阶段",
+      "value": "pre-alpha",
+      "hint": "developer preview"
+    }
+  ]
+}
