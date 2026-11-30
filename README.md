@@ -1,8 +1,8 @@
-# AGH Architecture
+# Agnes Harness Source Analysis
 
 <p align="center">
-  <a href="https://agh-architecture-7anq5v82xzf.qoder.zone/">
-    <img src="docs/assets/hero.webp" alt="AGH Architecture 概览：从提示到落账，一张可追溯的系统地图" width="100%" />
+  <a href="https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/">
+    <img src="docs/assets/hero.webp" alt="Agnes Harness Source Analysis 概览：从提示到落账，一张可追溯的系统地图" width="100%" />
   </a>
 </p>
 
@@ -12,9 +12,9 @@
 
 **12 个核心模块 · 5 条端到端流程 · 4 张交互视图 · 全站可搜索、逐条可追溯。**
 
-**[在线体验](https://agh-architecture-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
+**[在线体验](https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
 
-<img src="https://img.shields.io/badge/live-agh--architecture-4F5BD5?style=flat-square" alt="在线站点" />
+<img src="https://img.shields.io/badge/live-agnes--harness--source--analysis-4F5BD5?style=flat-square" alt="在线站点" />
 <img src="https://img.shields.io/badge/license-Apache--2.0-2F4F4F?style=flat-square" alt="Apache-2.0" />
 <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square" alt="React 18.3" />
 <img src="https://img.shields.io/badge/Vite-7-646CFF?style=flat-square" alt="Vite 7" />
@@ -26,12 +26,12 @@
 </div>
 
 <p align="center">
-  <img src="docs/assets/tour.gif" alt="AGH Architecture 站点导览：概览、架构图谱、核心模块、关键流程、源码地图与全站搜索" width="88%" />
+  <img src="docs/assets/tour.gif" alt="Agnes Harness Source Analysis 站点导览：概览、架构图谱、核心模块、关键流程、源码地图与全站搜索" width="88%" />
 </p>
 
 <p align="center"><sub>站点导览：概览 → 架构图谱 → 核心模块 → 关键流程 → 源码地图 → 全站搜索</sub></p>
 
-> AGH Architecture 是一个独立、开源的源码分析站点。它不修改 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness)，只把公开文档、源码结构与既有架构图整理成可阅读、可搜索、可核对的界面。
+> Agnes Harness Source Analysis 是一个独立、开源的源码分析站点。它不修改 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness)，只把公开文档、源码结构与既有架构图整理成可阅读、可搜索、可核对的界面。
 
 <details>
 <summary><kbd>目录</kbd></summary>

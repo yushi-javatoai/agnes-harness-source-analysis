@@ -94,7 +94,7 @@ export function OverviewPage({ onOpenSearch }: { onOpenSearch: () => void }) {
     <div className="page overview-page">
       <section className="overview-hero">
         <div className="hero-copy">
-          <div className="eyebrow">AGH / ARCHITECTURE ATLAS · {overview.repo.sourceCommit?.slice(0, 8)}</div>
+          <div className="eyebrow">AGH / SOURCE ANALYSIS · {overview.repo.sourceCommit?.slice(0, 8)}</div>
           <h1>
             从提示到落账，
             <br />

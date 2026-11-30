@@ -74,8 +74,8 @@ export function AppShell({
     <button className="brand" onClick={() => navigate('/')} aria-label="回到概览">
       <span className="brand__mark">A</span>
       <span className="brand__text">
-        <strong>AGH Architecture</strong>
-        <small>Agnes Harness 源码分析</small>
+        <strong>Agnes Harness</strong>
+        <small>Source Analysis · 源码分析</small>
       </span>
     </button>
   );
@@ -158,7 +158,7 @@ export function AppShell({
               </RepoMetaContext.Provider>
             </main>
             <footer className="app-footer">
-              <span>Agnes Harness · 插件化智能体框架</span>
+              <span>Agnes Harness Source Analysis</span>
               <span className="app-footer__sep">·</span>
               <span>资料来自仓库文档与源码，构建时校验引用</span>
               <span className="app-footer__sep">·</span>
