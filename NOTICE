@@ -22,13 +22,11 @@ README screenshots and the tour GIF under docs/assets/ were captured from this
 project's own site and are distributed with this repository under the Apache
 License, Version 2.0.
 
-The four animated sticker GIFs under docs/assets/memecub/ are derived from
-commercially usable emoji retrieved through the memecub MCP service:
-Compass (Microsoft Fluent Emoji, MIT), Magnifying glass tilted right (Twemoji,
-CC BY 4.0), Rocket (Google Noto Emoji, Apache-2.0) and Keyboard (Microsoft
-Fluent Emoji, MIT). They were cropped, resized and animated locally with
-Pillow. Full credits, source pages and license links are in
-docs/assets/memecub/ATTRIBUTIONS.md.
+README illustrations under docs/assets/memes/ are web-collected memes from the
+memecub Chinese meme library (https://memecub.com/zh/memes). Copyright remains
+with their original authors; they are not relicensed under Apache-2.0 and are
+used only as non-commercial README illustrations. Source links and notes are
+in docs/assets/memes/SOURCES.md.
 
 No credentials, customer data, private traces or machine-specific
 configuration are intentionally included in this repository.

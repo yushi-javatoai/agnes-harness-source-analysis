@@ -38,6 +38,7 @@
 
 - [为什么做这个](#为什么做这个)
 - [30 秒看懂](#30-秒看懂)
+- [开发现场](#开发现场)
 - [核心能力](#核心能力)
 - [截图](#截图)
 - [源码直达](#源码直达)
@@ -75,6 +76,20 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 - **全站搜索**：`Ctrl/Cmd + K` 搜索模块、流程、包、行为索引与图节点，直接跳转。
 - **源码直达**：点击源码树文件、模块引用或图谱节点的源码入口，跳到 Agnes Harness 公开仓库的固定 commit 与行号。
 - **事实可核对**：每条结论带仓库路径与行号；构建时校验失效引用，而不是把推测写成结论。
+
+## 开发现场
+
+<p align="center">三张来自 memecub 的静态梗图，给严肃的源码地图加一点现场感。</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/memes/readme.webp" height="150" alt="README 试错梗图" /><br /><sub>README 先读，再试</sub></td>
+    <td align="center"><img src="docs/assets/memes/works-on-my-machine.webp" height="150" alt="It works on my computer 梗图" /><br /><sub>本地能跑 ≠ 线上能跑</sub></td>
+    <td align="center"><img src="docs/assets/memes/code-comments.webp" height="150" alt="代码注释梗图" /><br /><sub>代码注释的真相</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>图片来自 <a href="https://memecub.com/zh/memes">memecub 中文表情库</a>，版权归原作者；仅作非商业开源项目配图。图片来源与说明见 <a href="docs/assets/memes/SOURCES.md">SOURCES</a>。</sub></p>
 
 ## 核心能力
 
@@ -227,7 +242,7 @@ agnes-harness-source-analysis/
 ├─ data/curated/           分层、12 个模块、5 条流程
 ├─ public/data/            静态数据产物
 ├─ public/assets/diagrams/ qgraphflow SVG、graph.json 与归属说明
-├─ docs/assets/            README 截图与导览 GIF
+├─ docs/assets/            README 截图、导览 GIF 与静态表情图
 ├─ dist/                   构建产物（不提交）
 └─ LICENSE / NOTICE
 ```
