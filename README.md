@@ -79,7 +79,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 
 ## 开发现场
 
-<p align="center">三张来自 memecub 的静态梗图，给严肃的源码地图加一点现场感。</p>
+
 
 <table align="center">
   <tr>
@@ -89,7 +89,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
   </tr>
 </table>
 
-<p align="center"><sub>图片来自 <a href="https://memecub.com/zh/memes">memecub 中文表情库</a>，版权归原作者；仅作非商业开源项目配图。图片来源与说明见 <a href="docs/assets/memes/SOURCES.md">SOURCES</a>。</sub></p>
+
 
 ## 核心能力
 
