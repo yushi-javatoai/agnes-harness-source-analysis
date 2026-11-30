@@ -1,7 +1,7 @@
 # Agnes Harness Source Analysis · 源码解剖课
 
 <p align="center">
-  <a href="https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/">
+  <a href="https://yushi-javatoai.github.io/agnes-harness-source-analysis/">
     <img src="docs/assets/hero.webp" alt="Agnes Harness 源码解剖课首页：从一条提示，读成一张系统地图" width="100%" />
   </a>
 </p>
@@ -12,7 +12,7 @@
 
 **课程式首页 · 四卷 22 讲 · 12 个核心模块 · 5 条端到端流程 · 全站可搜索、逐条可追溯。**
 
-**[在线体验](https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
+**[在线体验](https://yushi-javatoai.github.io/agnes-harness-source-analysis/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
 
 <img src="https://img.shields.io/badge/live-agnes--harness--source--analysis-C0481E?style=flat-square" alt="在线站点" />
 <img src="https://img.shields.io/badge/course-4_volumes_%C2%B7_22_lessons-FAC94A?style=flat-square" alt="四卷 22 讲" />
@@ -197,6 +197,7 @@ pnpm data:build
 | `pnpm typecheck` | TypeScript 全量类型检查 |
 | `pnpm build` | data check → typecheck → Vite build → dist 静态断言 |
 | `pnpm preview` | 以静态数据预览 `dist` |
+| `pnpm build:pages` | 生成 GitHub Pages 子路径版本到 `dist-pages`（含 404.html 深链回退） |
 
 可选的浏览器巡检（需要本机 Chrome）：
 
@@ -215,7 +216,7 @@ pnpm audit:ui
 | 图表 | recharts 3 |
 | 本地 API | Fastify 5 + tsx（只读，仅用于开发） |
 | 数据管线 | Node.js ESM 脚本 + JSON |
-| 发布 | Qoder Sites 静态站点（`dist` + SPA 深链） |
+| 发布 | GitHub Pages（`dist-pages` + `404.html` SPA 深链回退） |
 | 设计契约 | 参考站同源的纸感课程设计系统：`tokens.css` + `course.css` 双层 token |
 
 ## 设计说明

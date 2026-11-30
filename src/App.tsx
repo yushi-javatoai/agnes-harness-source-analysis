@@ -17,6 +17,9 @@ import { FlowDetailPage } from './routes/FlowDetailPage';
 import { SourceTreePage } from './routes/SourceTreePage';
 import { NotFoundPage } from './routes/NotFoundPage';
 
+const ROUTER_BASE =
+  import.meta.env.BASE_URL === '/' ? '/' : import.meta.env.BASE_URL.replace(/\/$/, '');
+
 function ScrollToTop() {
   const location = useLocation();
   useEffect(() => {
@@ -106,7 +109,7 @@ export function App() {
     <ConfigProvider theme={THEME_CONFIG}>
       <XProvider>
         <AntApp>
-          <BrowserRouter>
+          <BrowserRouter basename={ROUTER_BASE}>
             <ScrollToTop />
             <SearchContext.Provider value={search}>
               <RepoMetaContext.Provider value={COURSE_META.repo}>

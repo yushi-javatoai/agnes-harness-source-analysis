@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.5",
-  "homepage": "https://agnes-harness-source-analysis-7anq5v82xzf.qoder.zone/",
+  "homepage": "https://yushi-javatoai.github.io/agnes-harness-source-analysis/",
   "repository": {
     "type": "git",
     "url": "https://github.com/yushi-javatoai/agnes-harness-source-analysis.git"
@@ -23,6 +23,7 @@
     "data:check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "node scripts/check.mjs --prebuild && tsc --noEmit -p tsconfig.json && vite build && node scripts/check.mjs --dist",
+    "build:pages": "node scripts/check.mjs --prebuild && tsc --noEmit -p tsconfig.json && vite build --base=/agnes-harness-source-analysis/ --outDir dist-pages && node scripts/finish-pages.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "audit:ui": "node scripts/visual-audit.mjs"
   },

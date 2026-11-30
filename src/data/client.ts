@@ -8,6 +8,8 @@ export const DATA_SOURCE: 'api' | 'static' =
       ? 'api'
       : 'static';
 
+const PUBLIC_BASE = import.meta.env.BASE_URL;
+
 export class DatasetError extends Error {
   constructor(message: string, readonly status?: number) {
     super(message);
@@ -16,7 +18,7 @@ export class DatasetError extends Error {
 }
 
 export async function loadDataset<T>(key: DatasetKey, signal?: AbortSignal): Promise<T> {
-  const url = DATA_SOURCE === 'api' ? `/api/${key}` : `/data/${key}.json`;
+  const url = DATA_SOURCE === 'api' ? `/api/${key}` : `${PUBLIC_BASE}data/${key}.json`;
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new DatasetError(`加载 ${key} 失败（HTTP ${response.status}）`, response.status);
@@ -31,7 +33,7 @@ export async function searchEntries(query: string, signal?: AbortSignal): Promis
     const payload = (await response.json()) as { entries: SearchEntry[] };
     return payload.entries;
   }
-  const response = await fetch('/data/search-index.json', { signal });
+  const response = await fetch(`${PUBLIC_BASE}data/search-index.json`, { signal });
   if (!response.ok) throw new DatasetError(`搜索索引加载失败（HTTP ${response.status}）`, response.status);
   const payload = (await response.json()) as SearchIndexResponse;
   return payload.entries;

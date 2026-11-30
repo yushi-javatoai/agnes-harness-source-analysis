@@ -33,7 +33,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 const SVG_BY_VIEW: Record<string, string> = {
-  'request-flow': '/assets/diagrams/diagram-2-sequence.svg',
+  'request-flow': `${import.meta.env.BASE_URL}assets/diagrams/diagram-2-sequence.svg`,
 };
 
 function kindLabel(kind: string) {
