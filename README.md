@@ -8,23 +8,6 @@
 
 <div align="center">
 
-### 把 Agnes Harness 的 70 个包，变成一张可以走进去的系统地图。
-
-**12 个核心模块 · 5 条端到端流程 · 4 张交互视图 · 全站可搜索、逐条可追溯。**
-
-**[在线体验](https://agh-architecture-7anq5v82xzf.qoder.zone/)** · **[GitHub 仓库](https://github.com/yushi-javatoai/agnes-harness-source-analysis)**
-
-<img src="https://img.shields.io/badge/live-agh--architecture-4F5BD5?style=flat-square" alt="在线站点" />
-<img src="https://img.shields.io/badge/license-Apache--2.0-2F4F4F?style=flat-square" alt="Apache-2.0" />
-<img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square" alt="React 18.3" />
-<img src="https://img.shields.io/badge/Vite-7-646CFF?style=flat-square" alt="Vite 7" />
-<img src="https://img.shields.io/badge/antd-6-1677FF?style=flat-square" alt="antd 6" />
-<img src="https://img.shields.io/badge/React_Flow-13-FF0072?style=flat-square" alt="React Flow 13" />
-<img src="https://img.shields.io/badge/Node-%E2%89%A5%2024.10-339933?style=flat-square" alt="Node.js 24.10 及以上" />
-<img src="https://img.shields.io/badge/status-public_preview-f59e0b?style=flat-square" alt="公开预览" />
-
-</div>
-
 <p align="center">
   <img src="docs/assets/tour.gif" alt="AGH Architecture 站点导览：概览、架构图谱、核心模块、关键流程、源码地图与全站搜索" width="88%" />
 </p>
@@ -74,45 +57,31 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 - **全站搜索**：`Ctrl/Cmd + K` 搜索模块、流程、包、行为索引与图节点，直接跳转。
 - **事实可核对**：每条结论带仓库路径与行号；构建时校验失效引用，而不是把推测写成结论。
 
-### 动态贴纸
-
-<p align="center">四张可商用动态贴纸对应仓库的使用路径：先找到入口，再搜索核对，然后本地跑起来，最后一起完善它。</p>
-
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/assets/memecub/compass.gif" width="88" alt="Compass 动态贴纸" /><br /><sub>找到入口</sub></td>
-    <td align="center"><img src="docs/assets/memecub/magnifier.gif" width="88" alt="Magnifying glass 动态贴纸" /><br /><sub>搜索与核对</sub></td>
-    <td align="center"><img src="docs/assets/memecub/rocket.gif" width="88" alt="Rocket 动态贴纸" /><br /><sub>快速开始</sub></td>
-    <td align="center"><img src="docs/assets/memecub/keyboard.gif" width="88" alt="Keyboard 动态贴纸" /><br /><sub>参与贡献</sub></td>
-  </tr>
-</table>
-
-<p align="center"><sub>贴纸素材：Compass © Microsoft (MIT) · Magnifying glass © Twemoji (CC BY 4.0) · Rocket © Google Noto Emoji (Apache-2.0) · Keyboard © Microsoft (MIT)；均可商用（需署名），经 memecub 检索并在本地生成动效。详见 <a href="docs/assets/memecub/ATTRIBUTIONS.md">ATTRIBUTIONS</a>。</sub></p>
 
 ## 核心能力
 
-| 能力 | 你可以做什么 |
-| --- | --- |
-| **交互式架构图谱** | 在 4 张视图之间切换；默认「阅读模式」放大节点，也可切回「全图」总览；点击节点查看事实、源码位置与关联模块。 |
-| **核心模块详解** | 每个模块都有职责、状态归属、生命周期与失败语义、依赖、不变量、常见误区、相关测试和源码入口。 |
-| **关键流程** | 用 React Flow 呈现主路径与分支：审批等待期、`approval-resume`、`TOOL_NOT_STARTED`、未知结果人工核对、热更新补偿。 |
-| **源码地图** | 展开 `packages/`、`docs/`、`tools/`；包节点展示描述、exports 与所属层，支持过滤与复制路径。 |
-| **全站搜索** | 本地与静态构建都可用；输入中文、英文标识符或源码路径，按模块/流程/包/行为/图节点分组跳转。 |
-| **可追溯数据** | 从 AGH 仓库抽取包、`source-map` 行为索引与 qgraphflow 图谱，再与人工策展的模块/流程合并；`data:check` 逐条校验。 |
+| 能力                     | 你可以做什么                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| **交互式架构图谱** | 在 4 张视图之间切换；默认「阅读模式」放大节点，也可切回「全图」总览；点击节点查看事实、源码位置与关联模块。           |
+| **核心模块详解**   | 每个模块都有职责、状态归属、生命周期与失败语义、依赖、不变量、常见误区、相关测试和源码入口。                          |
+| **关键流程**       | 用 React Flow 呈现主路径与分支：审批等待期、`approval-resume`、`TOOL_NOT_STARTED`、未知结果人工核对、热更新补偿。 |
+| **源码地图**       | 展开 `packages/`、`docs/`、`tools/`；包节点展示描述、exports 与所属层，支持过滤与复制路径。                     |
+| **全站搜索**       | 本地与静态构建都可用；输入中文、英文标识符或源码路径，按模块/流程/包/行为/图节点分组跳转。                            |
+| **可追溯数据**     | 从 AGH 仓库抽取包、`source-map` 行为索引与 qgraphflow 图谱，再与人工策展的模块/流程合并；`data:check` 逐条校验。  |
 
 ## 截图
 
 | 架构图谱（阅读模式） | 核心模块索引 |
-| --- | --- |
-| <img src="docs/assets/architecture.webp" alt="架构图谱阅读模式" width="100%" /> | <img src="docs/assets/modules.webp" alt="核心模块索引" width="100%" /> |
+| -------------------- | ------------ |
+|                      |              |
 
 | 模块详情 | 关键流程 |
-| --- | --- |
-| <img src="docs/assets/module-detail.webp" alt="执行循环与恢复模块详情" width="100%" /> | <img src="docs/assets/flow-detail.webp" alt="审批、挂起与未知结果对账流程" width="100%" /> |
+| -------- | -------- |
+|          |          |
 
 | 源码地图 | 全站搜索 |
-| --- | --- |
-| <img src="docs/assets/source-tree.webp" alt="源码地图与包详情" width="100%" /> | <img src="docs/assets/search.webp" alt="全站搜索 decision/state" width="100%" /> |
+| -------- | -------- |
+|          |          |
 
 <details>
 <summary><b>夜间蓝图与移动端</b></summary>
@@ -120,8 +89,8 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 <br />
 
 | 夜间蓝图 | 移动端概览 | 移动端架构图谱 |
-| --- | --- | --- |
-| <img src="docs/assets/dark.webp" alt="夜间蓝图主题" width="100%" /> | <img src="docs/assets/mobile.webp" alt="移动端概览" width="180" /> | <img src="docs/assets/mobile-architecture.webp" alt="移动端架构图谱" width="180" /> |
+| -------- | ---------- | -------------- |
+|          |            |                |
 
 </details>
 
@@ -181,14 +150,14 @@ pnpm data:build
 
 ### 常用命令
 
-| 命令 | 作用 |
-| --- | --- |
+| 命令                | 作用                                                                             |
+| ------------------- | -------------------------------------------------------------------------------- |
 | `pnpm data:build` | 从 `AGH_REPO` 重新生成数据，并同步到 `src/data/generated` 与 `public/data` |
-| `pnpm data:check` | 校验引用、分层、图谱端点、搜索索引、源码树与产物体积 |
-| `pnpm dev` | 启动前端与本地只读 API |
-| `pnpm typecheck` | TypeScript 全量类型检查 |
-| `pnpm build` | data check → typecheck → Vite build → dist 静态断言 |
-| `pnpm preview` | 以静态数据预览 `dist` |
+| `pnpm data:check` | 校验引用、分层、图谱端点、搜索索引、源码树与产物体积                             |
+| `pnpm dev`        | 启动前端与本地只读 API                                                           |
+| `pnpm typecheck`  | TypeScript 全量类型检查                                                          |
+| `pnpm build`      | data check → typecheck → Vite build → dist 静态断言                           |
+| `pnpm preview`    | 以静态数据预览 `dist`                                                          |
 
 可选的浏览器巡检（需要本机 Chrome）：
 
@@ -199,15 +168,15 @@ pnpm audit:ui
 
 ## 技术栈
 
-| 层 | 选择 |
-| --- | --- |
-| 前端 | React 18.3 + TypeScript + Vite 7 |
-| UI | antd 6.6 + `@ant-design/x` 2.9 |
-| 图谱 | `@xyflow/react` 13 |
-| 图表 | recharts 3 |
-| 本地 API | Fastify 5 + tsx（只读，仅用于开发） |
-| 数据管线 | Node.js ESM 脚本 + JSON |
-| 发布 | Qoder Sites 静态站点（`dist` + SPA 深链） |
+| 层       | 选择                                               |
+| -------- | -------------------------------------------------- |
+| 前端     | React 18.3 + TypeScript + Vite 7                   |
+| UI       | antd 6.6 + `@ant-design/x` 2.9                   |
+| 图谱     | `@xyflow/react` 13                               |
+| 图表     | recharts 3                                         |
+| 本地 API | Fastify 5 + tsx（只读，仅用于开发）                |
+| 数据管线 | Node.js ESM 脚本 + JSON                            |
+| 发布     | Qoder Sites 静态站点（`dist` + SPA 深链）        |
 | 设计契约 | `--site-*` 主题变量，支持亮/暗与设计工作台 Nudge |
 
 ## 设计说明
@@ -232,7 +201,7 @@ agnes-harness-source-analysis/
 ├─ data/curated/           分层、12 个模块、5 条流程
 ├─ public/data/            静态数据产物
 ├─ public/assets/diagrams/ qgraphflow SVG、graph.json 与归属说明
-├─ docs/assets/            README 截图、导览 GIF 与动态贴纸
+├─ docs/assets/            README 截图与导览 GIF
 ├─ dist/                   构建产物（不提交）
 └─ LICENSE / NOTICE
 ```
