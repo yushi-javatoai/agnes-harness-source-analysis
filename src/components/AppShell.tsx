@@ -160,6 +160,15 @@ export function AppShell({
               <span>资料来自仓库文档与源码，构建时校验引用</span>
               <span className="app-footer__sep">·</span>
               <span>{overview?.repo.graphCommit?.slice(0, 10) ?? 'graph snapshot'}</span>
+              <span className="app-footer__sep">·</span>
+              <a
+                className="app-footer__link"
+                href="https://github.com/yushi-javatoai/agnes-harness-source-analysis"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub 开源仓库
+              </a>
             </footer>
           </Layout.Content>
         </Layout>

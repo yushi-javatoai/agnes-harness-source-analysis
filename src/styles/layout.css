@@ -268,6 +268,19 @@
   opacity: 0.5;
 }
 
+.app-footer__link {
+  color: var(--site-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 1px;
+  transition: color calc(180ms * var(--site-motion, 1)) ease, border-color calc(180ms * var(--site-motion, 1)) ease;
+}
+
+.app-footer__link:hover {
+  color: var(--site-accent);
+  border-color: var(--site-accent);
+}
+
 .mobile-nav .ant-drawer-body {
   display: flex;
   flex-direction: column;

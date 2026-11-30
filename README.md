@@ -74,6 +74,21 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 - **全站搜索**：`Ctrl/Cmd + K` 搜索模块、流程、包、行为索引与图节点，直接跳转。
 - **事实可核对**：每条结论带仓库路径与行号；构建时校验失效引用，而不是把推测写成结论。
 
+### 动态贴纸
+
+<p align="center">四张轻量动效对应仓库的使用路径：先找到入口，再搜索核对，然后本地跑起来，最后一起完善它。</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/memecub/compass.gif" width="88" alt="Compass 动态贴纸" /><br /><sub>找到入口</sub></td>
+    <td align="center"><img src="docs/assets/memecub/magnifier.gif" width="88" alt="Magnifying glass 动态贴纸" /><br /><sub>搜索与核对</sub></td>
+    <td align="center"><img src="docs/assets/memecub/rocket.gif" width="88" alt="Rocket 动态贴纸" /><br /><sub>快速开始</sub></td>
+    <td align="center"><img src="docs/assets/memecub/keyboard.gif" width="88" alt="Keyboard 动态贴纸" /><br /><sub>参与贡献</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>贴纸素材：Compass © Microsoft (MIT) · Magnifying glass © Twemoji (CC BY 4.0) · Rocket © Google Noto Emoji (Apache-2.0) · Keyboard © Microsoft (MIT)；经 memecub 检索并在本地生成动效。详见 <a href="docs/assets/memecub/ATTRIBUTIONS.md">ATTRIBUTIONS</a>。</sub></p>
+
 ## 核心能力
 
 | 能力 | 你可以做什么 |
@@ -228,6 +243,7 @@ agnes-harness-source-analysis/
 - Agnes Harness 以 **Apache-2.0** 许可发布；本仓库对其公开文档与源码结构的整理遵循同一许可。
 - `public/assets/diagrams/` 中的四张 SVG 与 `graph.json` 来自 AGH 仓库的 `docs/qgraphflow/agnes-harness-architecture/`，保留原有来源说明与嵌入式 Radix Colors MIT 许可头；详见 [`public/assets/diagrams/ATTRIBUTIONS.md`](public/assets/diagrams/ATTRIBUTIONS.md)。
 - README 截图与 `tour.gif` 由本项目从本地预览捕获，随仓库以 Apache-2.0 发布。
+- `docs/assets/memecub/` 的四张动态贴纸基于 memecub 检索到的可商用 emoji（Microsoft Fluent Emoji MIT、Twemoji CC BY 4.0、Google Noto Emoji Apache-2.0），由本项目裁剪、缩放并生成本地循环动效；完整署名与来源见 [`docs/assets/memecub/ATTRIBUTIONS.md`](docs/assets/memecub/ATTRIBUTIONS.md)。
 - 站点只展示公开源码路径与架构事实，不包含凭据、客户数据或私有轨迹。
 
 ## 贡献与路线图
