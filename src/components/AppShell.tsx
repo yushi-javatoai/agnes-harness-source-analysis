@@ -14,6 +14,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDataset } from '../data/client';
 import type { Overview } from '../data/types';
+import { RepoMetaContext } from '../sourceLinks';
 import { CommitBadge } from './ui';
 
 const NAV_ITEMS = [
@@ -152,7 +153,9 @@ export function AppShell({
 
           <Layout.Content className="app-content">
             <main id="main" className="main-canvas">
-              {children}
+              <RepoMetaContext.Provider value={overview?.repo ?? null}>
+                {children}
+              </RepoMetaContext.Provider>
             </main>
             <footer className="app-footer">
               <span>Agnes Harness · 插件化智能体框架</span>

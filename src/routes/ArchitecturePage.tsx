@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Drawer, Segmented, Tabs, Tag, Typography } from 'antd';
+import { GithubOutlined, ExportOutlined } from '@ant-design/icons';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useDataset } from '../data/client';
 import type { DiagramData, DiagramNodeData, DiagramsResponse } from '../data/types';
+import { buildGitHubUrl, useRepoMeta } from '../sourceLinks';
 import { DiagramCanvas } from '../components/DiagramCanvas';
 import { SvgViewer } from '../components/SvgViewer';
 import { CommitBadge, ErrorState, LoadingState, PageHeader, SectionTitle } from '../components/ui';
@@ -33,6 +35,7 @@ function kindLabel(kind: string) {
 
 export function ArchitecturePage() {
   const mode = useThemeMode();
+  const repo = useRepoMeta();
   const { data, loading, error, reload } = useDataset<DiagramsResponse>('diagrams');
   const [params, setParams] = useSearchParams();
   const [kind, setKind] = useState('all');
@@ -253,13 +256,34 @@ export function ArchitecturePage() {
             {selected.source ? (
               <div className="node-detail__source">
                 <h3>源码</h3>
-                <Link to={`/source-tree/?path=${encodeURIComponent(selected.source.file)}`}>
-                  <code>
-                    {selected.source.file}
-                    {selected.source.lineStart ? `:${selected.source.lineStart}-${selected.source.lineEnd}` : ''}
-                  </code>
-                </Link>
+                <a
+                  className="source-open source-open--compact"
+                  href={
+                    buildGitHubUrl(repo, selected.source.file, {
+                      kind: 'file',
+                      lineStart: selected.source.lineStart,
+                      lineEnd: selected.source.lineEnd,
+                    }) ?? undefined
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="在 GitHub 上打开源码"
+                >
+                  <GithubOutlined />
+                  在 GitHub 查看
+                  <ExportOutlined />
+                </a>
+                <code className="node-detail__source-path">
+                  {selected.source.file}
+                  {selected.source.lineStart ? `:${selected.source.lineStart}-${selected.source.lineEnd}` : ''}
+                </code>
                 {selected.source.symbol ? <p>符号：<code>{selected.source.symbol}</code></p> : null}
+                <Link
+                  className="source-secondary"
+                  to={`/source-tree/?path=${encodeURIComponent(selected.source.file)}`}
+                >
+                  在源码地图中查看
+                </Link>
               </div>
             ) : null}
             <div className="node-detail__hint">

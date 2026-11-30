@@ -38,6 +38,7 @@ export interface Overview {
   license: string;
   repo: {
     path: string;
+    repoUrl: string | null;
     sourceCommit: string | null;
     graphCommit: string | null;
     graphSourceRef: string | null;

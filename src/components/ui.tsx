@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Alert, Button, Skeleton, Space, Tag, Typography } from 'antd';
-import { CheckOutlined, CopyOutlined } from '@ant-design/icons';
+import { CheckOutlined, CopyOutlined, ExportOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import type { Citation } from '../data/types';
+import { buildGitHubUrl, sourceLocation, useRepoMeta } from '../sourceLinks';
 
 export function LoadingState({ label = '正在读取架构数据' }: { label?: string }) {
   return (
@@ -110,6 +111,7 @@ export function CommitBadge({ commit, label = 'commit' }: { commit?: string | nu
 }
 
 export function CitationList({ citations, compact = false }: { citations: Citation[]; compact?: boolean }) {
+  const repo = useRepoMeta();
   const [copied, setCopied] = useState<string | null>(null);
 
   const copy = async (value: string) => {
@@ -125,15 +127,31 @@ export function CitationList({ citations, compact = false }: { citations: Citati
   return (
     <ul className={`citation-list ${compact ? 'is-compact' : ''}`}>
       {citations.map((citation) => {
-        const location = citation.lineStart
-          ? `${citation.path}:${citation.lineStart}${citation.lineEnd && citation.lineEnd !== citation.lineStart ? `-${citation.lineEnd}` : ''}`
-          : citation.path;
+        const location = sourceLocation(citation.path, citation.lineStart, citation.lineEnd);
+        const githubUrl = buildGitHubUrl(repo, citation.path, {
+          kind: citation.kind === 'dir' ? 'dir' : 'file',
+          lineStart: citation.lineStart,
+          lineEnd: citation.lineEnd,
+        });
         return (
           <li key={`${citation.path}:${citation.lineStart ?? ''}`} className="citation">
             <div className="citation__main">
-              <Link className="citation__path" to={`/source-tree/?path=${encodeURIComponent(citation.path)}`}>
-                <code>{location}</code>
-              </Link>
+              {githubUrl ? (
+                <a
+                  className="citation__path"
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="在 GitHub 打开源码并定位到对应行"
+                >
+                  <code>{location}</code>
+                  <ExportOutlined className="citation__external" />
+                </a>
+              ) : (
+                <Link className="citation__path" to={`/source-tree/?path=${encodeURIComponent(citation.path)}`}>
+                  <code>{location}</code>
+                </Link>
+              )}
               {citation.note ? <span className="citation__note">{citation.note}</span> : null}
             </div>
             <Button

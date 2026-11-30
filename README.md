@@ -31,7 +31,7 @@
 
 <p align="center"><sub>站点导览：概览 → 架构图谱 → 核心模块 → 关键流程 → 源码地图 → 全站搜索</sub></p>
 
-> AGH Architecture 是一个独立、开源的源码分析站点。它不修改 Agnes Harness，只把公开文档、源码结构与既有架构图整理成可阅读、可搜索、可核对的界面。
+> AGH Architecture 是一个独立、开源的源码分析站点。它不修改 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness)，只把公开文档、源码结构与既有架构图整理成可阅读、可搜索、可核对的界面。
 
 <details>
 <summary><kbd>目录</kbd></summary>
@@ -40,6 +40,7 @@
 - [30 秒看懂](#30-秒看懂)
 - [核心能力](#核心能力)
 - [截图](#截图)
+- [源码直达](#源码直达)
 - [数据如何变成页面](#数据如何变成页面)
 - [快速开始](#快速开始)
 - [技术栈](#技术栈)
@@ -72,6 +73,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 - **5 条关键流程**：请求往返、Web 双通道、审批/挂起/未知结果对账、插件热更新、取消与恢复。
 - **70 个包 + 源码地图**：包名、描述、公开 exports、所属分层，支持路径与关键词过滤。
 - **全站搜索**：`Ctrl/Cmd + K` 搜索模块、流程、包、行为索引与图节点，直接跳转。
+- **源码直达**：点击源码树文件、模块引用或图谱节点的源码入口，跳到 Agnes Harness 公开仓库的固定 commit 与行号。
 - **事实可核对**：每条结论带仓库路径与行号；构建时校验失效引用，而不是把推测写成结论。
 
 ### 动态贴纸
@@ -96,7 +98,7 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 | **交互式架构图谱** | 在 4 张视图之间切换；默认「阅读模式」放大节点，也可切回「全图」总览；点击节点查看事实、源码位置与关联模块。 |
 | **核心模块详解** | 每个模块都有职责、状态归属、生命周期与失败语义、依赖、不变量、常见误区、相关测试和源码入口。 |
 | **关键流程** | 用 React Flow 呈现主路径与分支：审批等待期、`approval-resume`、`TOOL_NOT_STARTED`、未知结果人工核对、热更新补偿。 |
-| **源码地图** | 展开 `packages/`、`docs/`、`tools/`；包节点展示描述、exports 与所属层，支持过滤与复制路径。 |
+| **源码地图** | 展开 `packages/`、`docs/`、`tools/`；包节点展示描述、exports 与所属层。点击文件右侧箭头或详情里的「在 GitHub 查看源码」，跳到固定 commit 的对应文件；带行号的引用会直接定位到 `#Lx-Ly`。 |
 | **全站搜索** | 本地与静态构建都可用；输入中文、英文标识符或源码路径，按模块/流程/包/行为/图节点分组跳转。 |
 | **可追溯数据** | 从 AGH 仓库抽取包、`source-map` 行为索引与 qgraphflow 图谱，再与人工策展的模块/流程合并；`data:check` 逐条校验。 |
 
@@ -124,6 +126,14 @@ Agnes Harness 是一个面向前线交付工程（FDE）的插件化智能体框
 | <img src="docs/assets/dark.webp" alt="夜间蓝图主题" width="100%" /> | <img src="docs/assets/mobile.webp" alt="移动端概览" width="180" /> | <img src="docs/assets/mobile-architecture.webp" alt="移动端架构图谱" width="180" /> |
 
 </details>
+
+## 源码直达
+
+<p align="center">
+  <img src="docs/assets/sources.webp" alt="模块源码入口：每条引用带 GitHub 外链，固定到 AGH 源码 commit 与行号" width="100%" />
+</p>
+
+<p align="center"><sub>源码树文件、模块引用和图谱节点都固定到 <code>sourceCommit</code>；带行号的引用会直接定位到 GitHub 的 <code>#Lx-Ly</code>。</sub></p>
 
 ## 数据如何变成页面
 
@@ -239,7 +249,7 @@ agnes-harness-source-analysis/
 
 ## 数据来源与许可
 
-- 本项目是独立的源码分析站点，不是 Agnes Harness 官方仓库，也不修改 AGH 源码。
+- 本项目是独立的源码分析站点，不是 [Agnes Harness](https://github.com/AgnesAI-Labs/agnes-harness) 官方仓库，也不修改 AGH 源码。站点内的源码链接固定到 `sourceCommit`，避免上游 `main` 漂移后指向错误行号。
 - Agnes Harness 以 **Apache-2.0** 许可发布；本仓库对其公开文档与源码结构的整理遵循同一许可。
 - `public/assets/diagrams/` 中的四张 SVG 与 `graph.json` 来自 AGH 仓库的 `docs/qgraphflow/agnes-harness-architecture/`，保留原有来源说明与嵌入式 Radix Colors MIT 许可头；详见 [`public/assets/diagrams/ATTRIBUTIONS.md`](public/assets/diagrams/ATTRIBUTIONS.md)。
 - README 截图与 `tour.gif` 由本项目从本地预览捕获，随仓库以 Apache-2.0 发布。

@@ -150,7 +150,7 @@ export function ModuleDetailPage() {
           </section>
 
           <section id="sources">
-            <SectionTitle index="08" title="源码入口" hint="路径与行号由构建脚本校验；点击可跳到源码地图。" />
+            <SectionTitle index="08" title="源码入口" hint="路径与行号由构建脚本校验；点击直接跳到 GitHub 固定 commit 的对应行。" />
             <CitationList citations={module.sources} />
           </section>
         </article>

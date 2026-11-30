@@ -216,6 +216,20 @@ function gitHead() {
   }
 }
 
+function gitRemote() {
+  try {
+    return execFileSync('git', ['-C', AGH_REPO, 'remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeRepoUrl(raw) {
+  if (!raw) return null;
+  const match = raw.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/);
+  return match ? `https://github.com/${match[1]}/${match[2]}` : null;
+}
+
 const rootPkg = readJson(path.join(AGH_REPO, 'package.json'));
 const webUiPkg = readJson(path.join(AGH_REPO, 'packages', 'web-ui', 'package.json'));
 const readme = exists(path.join(AGH_REPO, 'README.zh-CN.md'))
@@ -224,6 +238,7 @@ const readme = exists(path.join(AGH_REPO, 'README.zh-CN.md'))
 const appPkg = readJson(path.join(ROOT, 'package.json'));
 
 const sourceCommit = gitHead();
+const sourceRepoUrl = normalizeRepoUrl(gitRemote());
 const graphCommit = diagrams[0]?.meta?.sourceCommit || null;
 const releaseStatus = /pre-alpha|developer preview/i.test(readme)
   ? 'developer preview (pre-alpha)'
@@ -266,6 +281,7 @@ const overview = {
   license: rootPkg.license || 'UNKNOWN',
   repo: {
     path: AGH_REPO,
+    repoUrl: sourceRepoUrl,
     sourceCommit,
     graphCommit,
     graphSourceRef: diagrams[0]?.meta?.sourceRef || null,

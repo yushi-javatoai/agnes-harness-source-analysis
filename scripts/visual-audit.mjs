@@ -159,6 +159,20 @@ await check('source tree', async () => {
 });
 await shot('08-source-tree');
 
+await check('source deep links', async () => {
+  await page.goto(`${BASE}/source-tree/?path=${encodeURIComponent('packages/ai/src/base-url.ts')}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(document.querySelector('.source-open[href*="github.com"]')), { timeout: 6000 });
+  const sourceHref = await page.locator('.source-open').first().getAttribute('href');
+  if (!sourceHref?.includes('github.com/AgnesAI-Labs/agnes-harness/blob/')) {
+    throw new Error(`unexpected source link ${sourceHref}`);
+  }
+  await goto('/modules/execution-loop/');
+  await page.waitForFunction(() => Boolean(document.querySelector('.citation__path[href*="github.com"]')), { timeout: 6000 });
+  const citationHref = await page.locator('.citation__path[href*="github.com"]').first().getAttribute('href');
+  if (!citationHref?.includes('#L')) throw new Error(`citation link missing line anchor ${citationHref}`);
+  return `${sourceHref.split('/').slice(-2).join('/')} · ${citationHref.split('#')[1]}`;
+});
+
 await goto('/');
 await page.keyboard.press('Control+K');
 await page.waitForTimeout(500);

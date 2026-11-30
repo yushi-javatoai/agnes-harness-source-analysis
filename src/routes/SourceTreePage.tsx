@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Descriptions, Empty, Input, Tag, Tree } from 'antd';
-import { CopyOutlined, FileOutlined, FolderOutlined, SearchOutlined } from '@ant-design/icons';
+import { CopyOutlined, ExportOutlined, FileOutlined, FolderOutlined, GithubOutlined, SearchOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import { useDatasets } from '../data/client';
 import type { Layer, LayersResponse, SourceTreeNode, SourceTreeResponse } from '../data/types';
+import { buildGitHubUrl, useRepoMeta } from '../sourceLinks';
 import {
   ErrorState,
   LayerTag,
@@ -26,22 +27,38 @@ function filterNodes(nodes: SourceTreeNode[], query: string): SourceTreeNode[] {
   return result;
 }
 
-function toTreeData(nodes: SourceTreeNode[]): any[] {
-  return nodes.map((node) => ({
-    key: node.key,
-    title: (
-      <span className={`tree-node tree-node--${node.type}`}>
-        <span className="tree-node__icon">
-          {node.type === 'package' ? 'PKG' : node.type === 'dir' ? <FolderOutlined /> : <FileOutlined />}
+function toTreeData(nodes: SourceTreeNode[], repo: ReturnType<typeof useRepoMeta>): any[] {
+  return nodes.map((node) => {
+    const githubUrl = buildGitHubUrl(repo, node.path, { kind: node.type === 'file' ? 'file' : 'dir' });
+    return {
+      key: node.key,
+      title: (
+        <span className={`tree-node tree-node--${node.type}`}>
+          <span className="tree-node__icon">
+            {node.type === 'package' ? 'PKG' : node.type === 'dir' ? <FolderOutlined /> : <FileOutlined />}
+          </span>
+          <span className="tree-node__label">{node.title}</span>
+          {node.type === 'package' && node.layerId ? <span className="tree-node__layer">{node.layerId}</span> : null}
+          {node.children?.length ? <span className="tree-node__count">{node.children.length}</span> : null}
+          {githubUrl ? (
+            <a
+              className="tree-node__github"
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={`在 GitHub 打开 ${node.path}`}
+              aria-label={`在 GitHub 打开 ${node.path}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <ExportOutlined />
+            </a>
+          ) : null}
         </span>
-        <span className="tree-node__label">{node.title}</span>
-        {node.type === 'package' && node.layerId ? <span className="tree-node__layer">{node.layerId}</span> : null}
-        {node.children?.length ? <span className="tree-node__count">{node.children.length}</span> : null}
-      </span>
-    ),
-    children: node.children ? toTreeData(node.children) : undefined,
-    isLeaf: !node.children?.length,
-  }));
+      ),
+      children: node.children ? toTreeData(node.children, repo) : undefined,
+      isLeaf: !node.children?.length,
+    };
+  });
 }
 
 function findNode(nodes: SourceTreeNode[], key: string): SourceTreeNode | null {
@@ -54,6 +71,7 @@ function findNode(nodes: SourceTreeNode[], key: string): SourceTreeNode | null {
 }
 
 export function SourceTreePage() {
+  const repo = useRepoMeta();
   const { data, loading, error, reload } = useDatasets(['source-tree', 'layers']);
   const source = data['source-tree'] as SourceTreeResponse | undefined;
   const layers = data.layers as LayersResponse | undefined;
@@ -63,7 +81,7 @@ export function SourceTreePage() {
   const [copied, setCopied] = useState(false);
 
   const filtered = useMemo(() => (source ? filterNodes(source.tree, query) : []), [source, query]);
-  const treeData = useMemo(() => toTreeData(filtered), [filtered]);
+  const treeData = useMemo(() => toTreeData(filtered, repo), [filtered, repo]);
   const selected = useMemo(() => {
     if (!source) return null;
     const fromKey = selectedKey ? findNode(source.tree, selectedKey) : null;
@@ -110,13 +128,16 @@ export function SourceTreePage() {
   if (error || !source) return <ErrorState error={error ?? new Error('源码树数据不完整')} onRetry={reload} />;
 
   const layer = selected?.layerId ? layerById.get(selected.layerId) : undefined;
+  const githubUrl = selected
+    ? buildGitHubUrl(repo, selected.path, { kind: selected.type === 'file' ? 'file' : 'dir' })
+    : null;
 
   return (
     <div className="page source-tree-page">
       <PageHeader
         eyebrow="SOURCE / PACKAGE MAP"
         title="源码地图"
-        description="按包、文档与工具展开仓库结构。包节点带公开 exports 与所属分层；搜索支持路径、包名与描述。"
+        description="按包、文档与工具展开仓库结构。包节点带公开 exports 与所属分层；文件可直接跳到 GitHub 固定 commit 的源码位置。"
         meta={
           <>
             <Tag bordered={false}>{source.packageCount} packages</Tag>
@@ -163,11 +184,32 @@ export function SourceTreePage() {
               <div className="source-detail__head">
                 <span className={`source-type type-${selected.type}`}>{selected.type}</span>
                 <h2>{selected.title}</h2>
+              </div>
+              <div className="source-detail__actions">
+                {githubUrl ? (
+                  <a className="source-open" href={githubUrl} target="_blank" rel="noreferrer">
+                    <GithubOutlined />
+                    {selected.type === 'file' ? '在 GitHub 查看源码' : '在 GitHub 浏览目录'}
+                    <ExportOutlined />
+                  </a>
+                ) : null}
                 <Button size="small" icon={<CopyOutlined />} onClick={copyPath}>
                   {copied ? '已复制' : '复制路径'}
                 </Button>
               </div>
-              <code className="source-detail__path">{selected.path}</code>
+              {githubUrl ? (
+                <a className="source-detail__path" href={githubUrl} target="_blank" rel="noreferrer">
+                  <code>{selected.path}</code>
+                  <ExportOutlined />
+                </a>
+              ) : (
+                <code className="source-detail__path">{selected.path}</code>
+              )}
+              <div className="source-detail__snapshot">
+                <span className="status-dot" />
+                AGH 源码快照
+                <code>{repo?.sourceCommit?.slice(0, 10) ?? 'unknown'}</code>
+              </div>
               {layer ? <LayerTag name={layer.name} color={layer.color} /> : null}
               <Descriptions column={1} size="small" className="source-detail__desc">
                 {selected.packageName ? (
