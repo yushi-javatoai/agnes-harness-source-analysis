@@ -44,6 +44,7 @@
 - [目录结构](#目录结构)
 - [数据来源与许可](#数据来源与许可)
 - [贡献与路线图](#贡献与路线图)
+- [Star 趋势](#star-趋势)
 - [License](#license)
 
 </details>
@@ -273,6 +274,16 @@ pnpm build
 - 为 70 个包增加包级深潜页与依赖关系视图；
 - 导出可分享的架构快照、增加中英双语；
 - 把引用校验接入 CI，在 AGH 上游变更时自动提示失效引用。
+
+## 📈 Star 趋势
+
+<a href="https://star-history.com/#yushi-javatoai/agnes-harness-source-analysis&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yushi-javatoai/agnes-harness-source-analysis&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yushi-javatoai/agnes-harness-source-analysis&type=Date">
+    <img alt="agnes-harness-source-analysis 的 GitHub Star 增长曲线" src="https://api.star-history.com/svg?repos=yushi-javatoai/agnes-harness-source-analysis&type=Date">
+  </picture>
+</a>
 
 ## License
 
